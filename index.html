@@ -510,8 +510,12 @@ const safeStorage = {
   },
   setItem(key, value) {
     const normalized = String(value);
-    this.data[key] = normalized;
-    try { localStorage.setItem(key, normalized); } catch (e) {}
+    try {
+      localStorage.setItem(key, normalized);
+      delete this.data[key];
+    } catch (e) {
+      this.data[key] = normalized;
+    }
   }
 };
 
