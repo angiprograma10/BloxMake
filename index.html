@@ -926,6 +926,8 @@ function stopAgentProgress(keepVisible = true) {
   progressPollTimer = null;
   captureRequestTimer = null;
   activeProgressRequestId = "";
+  const captureButton = document.getElementById("mega-capture-button");
+  if (captureButton) captureButton.disabled = true;
   if (!keepVisible) document.getElementById("mega-live-monitor")?.setAttribute("hidden", "");
 }
 function formatElapsed(seconds) {
