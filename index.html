@@ -285,6 +285,34 @@ body:before {
 @media(max-width:900px){.workspace-layout{grid-template-columns:1fr}.history-sidebar{min-height:unset}.history-list{max-height:190px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-layout .chat-shell{min-height:unset}.workspace-heading{align-items:flex-start;flex-direction:column}#chat-messages{height:440px}.model-wrap{flex:1 1 100%}}
 @media(max-width:560px){.history-list{grid-template-columns:1fr}.chat-toolbar{padding:12px}.msg{max-width:100%}.bubble{font-size:12px;padding:12px 13px}.composer{padding:10px}.build-prompts{padding:12px}.workspace-heading{margin-top:28px}}
 
+
+/* Workspace layout fixes: prevent the desktop composer from overflowing. */
+@media (min-width:901px) {
+  .workspace-layout .composer {
+    display:grid;
+    grid-template-columns:190px minmax(0,1fr) 48px;
+    align-items:end;
+    width:100%;
+    min-width:0;
+  }
+  .workspace-layout .model-wrap { width:190px; min-width:0; }
+  .workspace-layout #user-input {
+    width:100%;
+    min-width:0;
+    min-height:110px;
+    height:110px;
+    max-height:240px;
+    flex:none;
+  }
+  .workspace-layout #send-btn { width:48px; height:48px; align-self:end; }
+}
+@media (max-width:900px) {
+  .workspace-layout .composer { display:flex; flex-wrap:wrap; align-items:stretch; min-width:0; }
+  .workspace-layout .model-wrap { flex:1 1 100%; min-width:0; }
+  .workspace-layout #user-input { flex:1 1 100%; width:100%; min-width:0; }
+  .workspace-layout #send-btn { margin-left:auto; }
+}
+
 </style>
 </head>
 <body>
@@ -472,8 +500,19 @@ let configuredProviders = null;
 
 const safeStorage = {
   data: {},
-  getItem(key) { try { return localStorage.getItem(key); } catch (e) { return this.data[key] || null; } },
-  setItem(key, value) { try { localStorage.setItem(key, value); } catch (e) { this.data[key] = value; } }
+  getItem(key) {
+    try {
+      const value = localStorage.getItem(key);
+      return value === null ? (this.data[key] ?? null) : value;
+    } catch (e) {
+      return this.data[key] ?? null;
+    }
+  },
+  setItem(key, value) {
+    const normalized = String(value);
+    this.data[key] = normalized;
+    try { localStorage.setItem(key, normalized); } catch (e) {}
+  }
 };
 
 function getOrCreateClientId() {
@@ -693,23 +732,31 @@ function toggleModels(event) {
 }
 async function sendMessage() {
   const input = document.getElementById("user-input");
+  const sendBtn = document.getElementById("send-btn");
   const text = input.value.trim();
-  if (!text || !isPluginConnected || !currentConnectionCode) return;
+  if (!text || !isPluginConnected || !currentConnectionCode || sendBtn.disabled) return;
+
   const requiredTokens = dailyTokenCostForModel();
   if (dailyUsage.remaining < requiredTokens) {
     addMessage("ai", "No tienes suficientes tokens diarios para este modelo de compatibilidad. Selecciona MEGA o espera a la renovación diaria.");
     return;
   }
+
+  if (!currentConversationId) startNewConversation();
+  const requestedBuildMode = fullGameModeRequested ? "full-game" : "standard";
+  fullGameModeRequested = false;
+  sendBtn.disabled = true;
+
+  chatHistory.push({ role:"user", text });
   addMessage("user", text);
   input.value = "";
-  input.style.height = "200px";
-  if (!currentConversationId) startNewConversation();
-  chatHistory.push({ role:"user", text });
-  await saveCurrentConversation();
-  const sendBtn = document.getElementById("send-btn");
-  sendBtn.disabled = true;
+  input.style.height = "110px";
+
+  // Persistencia local inmediata: no bloquea el envío mientras Render despierta.
+  await saveCurrentConversation({ sync:false });
   addMessage("ai", "MEGA está pensando...");
   const pending = document.getElementById("chat-messages").lastElementChild;
+
   try {
     const res = await fetch(BACKEND_URL + "/chat", {
       method:"POST",
@@ -719,28 +766,33 @@ async function sendMessage() {
         clientId,
         message: text,
         model: selectedModelId,
-        buildMode: fullGameModeRequested ? "full-game" : "standard",
-        // The latest user message is sent in "message" separately.
-        // Exclude it from history to avoid feeding it to the model twice.
+        buildMode: requestedBuildMode,
         history: chatHistory.slice(0, -1).slice(-8)
       })
     });
     const data = await res.json();
-    pending.remove();
+    if (pending?.isConnected) pending.remove();
+
     if (!res.ok || data.ok === false) {
       if (data.usage) renderTokenUsage(data.usage);
-      addMessage("ai", data.error || "El servidor no pudo procesar la solicitud.");
+      const errorMessage = data.error || "El servidor no pudo procesar la solicitud.";
+      addMessage("ai", errorMessage);
+      chatHistory.push({ role:"model", text:errorMessage });
+      await saveCurrentConversation();
       return;
     }
+
     if (data.usage) renderTokenUsage(data.usage);
     if (data.reply) {
       addMessage("ai", data.reply);
       addAgentTrace(data.agents);
       chatHistory.push({ role:"model", text:data.reply });
-      await saveCurrentConversation();
     } else {
-      addMessage("ai", data.error || "No recibí una respuesta.");
+      const noReply = data.error || "No recibí una respuesta.";
+      addMessage("ai", noReply);
+      chatHistory.push({ role:"model", text:noReply });
     }
+
     if (data.action) {
       const queueRes = await fetch(BACKEND_URL + "/send", {
         method:"POST",
@@ -748,23 +800,26 @@ async function sendMessage() {
         body: JSON.stringify({ code: currentConnectionCode, script: JSON.stringify(data.action) })
       });
       const queueData = await queueRes.json().catch(() => ({}));
-      if (!queueRes.ok || !queueData.ok) {
-        addMessage("ai", queueData.error || "No se pudo poner la acción en la cola del plugin.");
-      } else {
-        const count = Number(queueData.queuedActions || data.planCount || 1);
-        addMessage("ai", count > 1
-          ? "Plan encolado: " + count + " acciones. Mantén Roblox Studio abierto y revisa el resultado de cada paso."
+      const queueMessage = !queueRes.ok || !queueData.ok
+        ? (queueData.error || "No se pudo poner la acción en la cola del plugin.")
+        : (Number(queueData.queuedActions || data.planCount || 1) > 1
+          ? "Plan encolado: " + Number(queueData.queuedActions || data.planCount) + " acciones. Mantén Roblox Studio abierto y revisa el resultado de cada paso."
           : "Acción encolada para el plugin. Mantén Roblox Studio abierto y revisa el resultado.");
-      }
+      addMessage("ai", queueMessage);
+      chatHistory.push({ role:"model", text:queueMessage });
     }
+
+    await saveCurrentConversation();
   } catch (e) {
-    if (pending && pending.isConnected) pending.remove();
-    addMessage("ai", "Error de conexión. Comprueba que el backend esté disponible y que el plugin siga conectado; después inténtalo de nuevo.");
+    if (pending?.isConnected) pending.remove();
+    const errorMessage = "Error de conexión. Comprueba que el backend esté disponible y que el plugin siga conectado; después inténtalo de nuevo.";
+    addMessage("ai", errorMessage);
+    chatHistory.push({ role:"model", text:errorMessage });
+    await saveCurrentConversation();
   } finally {
     sendBtn.disabled = false;
   }
 }
-async 
 let currentConversationId = "";
 let historyConversations = [];
 let historyReady = false;
@@ -828,33 +883,81 @@ function renderHistory(items = historyConversations) {
     list.appendChild(button);
   });
 }
+function localHistoryEntries() {
+  return getLocalHistory().map(item => ({
+    id: item.id,
+    title: item.title || "Nuevo trabajo",
+    model: item.model || "mega-lite",
+    messageCount: item.messages?.length || 0,
+    updatedAt: item.updatedAt,
+    messages: item.messages || [],
+    localOnly: true
+  }));
+}
+
+function mergeHistoryEntries(remoteItems, localItems) {
+  const byId = new Map();
+  localItems.forEach(item => byId.set(item.id, item));
+  remoteItems.forEach(item => byId.set(item.id, { ...item, localOnly:false }));
+  return Array.from(byId.values()).sort((a, b) =>
+    (Date.parse(b.updatedAt || "") || 0) - (Date.parse(a.updatedAt || "") || 0)
+  );
+}
+
 async function loadHistory() {
   if (!clientId) return;
   setHistoryStatus("Sincronizando historial…");
+  const localItems = localHistoryEntries();
   try {
     const res = await fetch(BACKEND_URL + "/history?clientId=" + encodeURIComponent(clientId));
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || "Historial no disponible");
-    historyConversations = Array.isArray(data.conversations) ? data.conversations : [];
+    const remoteItems = Array.isArray(data.conversations) ? data.conversations : [];
+    historyConversations = mergeHistoryEntries(remoteItems, localItems);
     historyReady = true;
-    setHistoryStatus("Historial sincronizado", true);
+    const localOnlyCount = historyConversations.filter(item => item.localOnly).length;
+    setHistoryStatus(localOnlyCount
+      ? "Nube sincronizada · " + localOnlyCount + " trabajos locales"
+      : "Historial sincronizado", true);
   } catch (error) {
-    historyConversations = getLocalHistory().map(item => ({
-      id: item.id, title: item.title, model: item.model,
-      messageCount: item.messages?.length || 0, updatedAt: item.updatedAt, messages: item.messages
-    }));
-    setHistoryStatus(historyConversations.length ? "Copia local · base de datos pendiente" : "Base de datos pendiente");
+    historyConversations = localItems;
+    historyReady = false;
+    setHistoryStatus(historyConversations.length
+      ? "Copia local · PostgreSQL pendiente"
+      : "Historial local disponible");
   }
   renderHistory();
 }
-async function saveCurrentConversation() {
-  if (!clientId || !currentConversationId || !chatHistory.length) return;
-  saveLocalHistory();
+
+async function saveCurrentConversation(options = {}) {
+  if (!clientId || !currentConversationId || !chatHistory.length) return false;
+
   const firstUser = chatHistory.find(item => item.role === "user");
   if (firstUser && currentWorkTitle === "Nuevo trabajo") {
     currentWorkTitle = firstUser.text.replace(/\s+/g, " ").slice(0, 68) || "Nuevo trabajo";
     document.getElementById("current-work-title").textContent = currentWorkTitle;
   }
+
+  // Guardar el título correcto antes de crear la copia local.
+  saveLocalHistory();
+  const localEntry = {
+    id: currentConversationId,
+    title: currentWorkTitle,
+    model: selectedModelId,
+    messageCount: chatHistory.length,
+    updatedAt: new Date().toISOString(),
+    messages: chatHistory.slice(-20),
+    localOnly:true
+  };
+  historyConversations = [localEntry, ...historyConversations.filter(item => item.id !== currentConversationId)];
+  renderHistory();
+
+  if (options.sync === false) {
+    setHistoryStatus("Guardado en este navegador", true);
+    return true;
+  }
+
+  setHistoryStatus("Guardando en la nube…");
   try {
     const res = await fetch(BACKEND_URL + "/history/save", {
       method: "POST",
@@ -870,16 +973,23 @@ async function saveCurrentConversation() {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo sincronizar");
+
     historyReady = true;
+    const saved = data.conversation || {};
+    historyConversations = [{
+      ...localEntry,
+      ...saved,
+      updatedAt: saved.updatedAt || new Date().toISOString(),
+      localOnly:false
+    }, ...historyConversations.filter(item => item.id !== currentConversationId)];
     setHistoryStatus("Guardado en la nube", true);
-    await loadHistory();
-  } catch (_) {
-    setHistoryStatus("Guardado en este navegador · falta conectar PostgreSQL");
-    historyConversations = getLocalHistory().map(item => ({
-      id: item.id, title: item.title, model: item.model,
-      messageCount: item.messages?.length || 0, updatedAt: item.updatedAt, messages: item.messages
-    }));
     renderHistory();
+    return true;
+  } catch (_) {
+    historyReady = false;
+    setHistoryStatus("Guardado en este navegador · PostgreSQL pendiente", true);
+    renderHistory();
+    return false;
   }
 }
 async function openConversation(id) {
@@ -927,17 +1037,26 @@ async function deleteCurrentConversation() {
   if (!currentConversationId) return;
   const id = currentConversationId;
   if (!confirm("¿Eliminar este trabajo y su historial guardado?")) return;
+
   try {
     const res = await fetch(BACKEND_URL + "/history/" + encodeURIComponent(id) +
       "?clientId=" + encodeURIComponent(clientId), { method: "DELETE" });
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo eliminar");
-  } catch (_) {}
+    const data = await res.json().catch(() => ({}));
+    // Sin PostgreSQL, el historial solo existe en este navegador y puede borrarse aquí.
+    if ((!res.ok || !data.ok) && data.code !== "HISTORY_DATABASE_NOT_CONFIGURED") {
+      throw new Error(data.error || "No se pudo eliminar el historial");
+    }
+  } catch (error) {
+    setHistoryStatus("No se pudo confirmar el borrado. El trabajo sigue guardado.", false);
+    return;
+  }
+
   const remaining = getLocalHistory().filter(item => item.id !== id);
   safeStorage.setItem(localHistoryKey(), JSON.stringify(remaining));
   historyConversations = historyConversations.filter(item => item.id !== id);
   startNewConversation();
   renderHistory();
+  setHistoryStatus("Trabajo eliminado", true);
 }
 
 async function initialize() {
