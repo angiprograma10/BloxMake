@@ -574,6 +574,14 @@ let currentUser = null;
 let dailyUsage = { dailyLimit: 10, used: 0, remaining: 10 };
 let clientId = "";
 let configuredProviders = null;
+let pluginFeatures = [];
+let pendingDesignRequest = null;
+let activeProgressRequestId = "";
+let progressPollTimer = null;
+let captureRequestTimer = null;
+let progressStartedAt = 0;
+let lastCaptureRequestAt = 0;
+let lastCaptureTimestamp = "";
 
 const safeStorage = {
   data: {},
@@ -811,88 +819,410 @@ function toggleModels(event) {
   if (event) event.stopPropagation();
   document.getElementById("model-popover").classList.toggle("open");
 }
+function createMegaRequestId() {
+  return (typeof crypto !== "undefined" && crypto.randomUUID)
+    ? crypto.randomUUID().replace(/-/g, "")
+    : ("mega" + Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi, "");
+}
+function isVisualPrompt(text) {
+  return /\b(crea|crear|construye|construir|diseña|diseñar|modela|modelar|arma|monta|mapa|casa|edificio|torre|estadio|castillo|escenario|interfaz|hud|menú|menu|pantalla|fachada|decoración|decoracion)\b/i.test(String(text || ""));
+}
+const MEGA_AGENT_META = {
+  "mega-chat": { name:"MEGA CHAT", icon:"fa-comments" },
+  "mega-director": { name:"MEGA DIRECTOR", icon:"fa-diagram-project" },
+  "mega-build": { name:"MEGA BUILD", icon:"fa-cubes" },
+  "mega-scripting": { name:"MEGA SCRIPTING", icon:"fa-code" },
+  "mega-ui": { name:"MEGA UI", icon:"fa-window-maximize" },
+  "mega-fx": { name:"MEGA VFX", icon:"fa-wand-magic-sparkles" },
+  "mega-gameplay": { name:"MEGA GAMEPLAY", icon:"fa-gamepad" },
+  "qa": { name:"MEGA QA", icon:"fa-shield-halved" },
+  "mega-qa": { name:"MEGA QA", icon:"fa-shield-halved" }
+};
+function setMonitorStage(stage, message) {
+  const labels = {
+    starting:"Iniciando el trabajo",
+    planning:"Analizando la petición",
+    director:"MEGA DIRECTOR define el plan",
+    agents:"Especialistas trabajando en paralelo",
+    review:"MEGA QA revisa la entrega",
+    completed:"Trabajo preparado para Roblox Studio",
+    failed:"La solicitud necesita atención",
+    "design-options":"Preparando tres propuestas",
+    "design-options-ready":"Esperando tu elección"
+  };
+  const el = document.getElementById("mega-live-stage");
+  if (el) el.textContent = message || labels[stage] || "MEGA está trabajando…";
+  const fill = document.getElementById("mega-progress-fill");
+  if (fill) {
+    const values = { starting:6, planning:12, director:22, agents:58, review:84, completed:100, failed:100, "design-options":40, "design-options-ready":100 };
+    fill.style.width = (values[stage] || 18) + "%";
+  }
+}
+function renderMegaAgents(progress) {
+  const grid = document.getElementById("mega-agent-grid");
+  if (!grid) return;
+  const agents = Array.isArray(progress?.agents) ? progress.agents.slice() : [];
+  if (progress?.stage === "director" && !agents.some(agent => agent.specialist === "mega-director")) {
+    agents.unshift({ specialist:"mega-director", status:"working" });
+  }
+  if (progress?.stage === "review" && !agents.some(agent => agent.specialist === "qa" || agent.specialist === "mega-qa")) {
+    agents.push({ specialist:"qa", status:"working" });
+  }
+  grid.textContent = "";
+  const unique = new Map();
+  agents.forEach(agent => {
+    const key = agent.specialist || "mega-chat";
+    unique.set(key, agent);
+  });
+  unique.forEach((agent, specialist) => {
+    const meta = MEGA_AGENT_META[specialist] || { name:String(specialist).toUpperCase(), icon:"fa-robot" };
+    const status = ["queued","working","completed","failed"].includes(agent.status) ? agent.status : "queued";
+    const card = document.createElement("div");
+    card.className = "mega-agent-card" + (status === "working" ? " is-working" : "") + (status === "completed" ? " is-completed" : "");
+    const icon = document.createElement("span");
+    icon.className = "mega-agent-icon";
+    const iconEl = document.createElement("i");
+    iconEl.className = "fa-solid " + meta.icon;
+    icon.appendChild(iconEl);
+    const copy = document.createElement("span");
+    copy.className = "mega-agent-copy";
+    const title = document.createElement("strong");
+    title.textContent = meta.name;
+    const subtitle = document.createElement("small");
+    const statusText = { queued:"En espera", working:"Trabajando", completed:(Number(agent.actionCount)||0)+" acciones listas", failed:"Requiere revisión" };
+    subtitle.textContent = statusText[status];
+    copy.append(title, subtitle);
+    const dot = document.createElement("span");
+    dot.className = "mega-agent-status";
+    card.append(icon, copy, dot);
+    grid.appendChild(card);
+  });
+}
+function renderProgress(progress) {
+  if (!progress || progress.requestId !== activeProgressRequestId) return;
+  setMonitorStage(progress.stage, progress.message);
+  renderMegaAgents(progress);
+}
+function stopAgentProgress(keepVisible = true) {
+  if (progressPollTimer) clearInterval(progressPollTimer);
+  if (captureRequestTimer) clearInterval(captureRequestTimer);
+  progressPollTimer = null;
+  captureRequestTimer = null;
+  activeProgressRequestId = "";
+  if (!keepVisible) document.getElementById("mega-live-monitor")?.setAttribute("hidden", "");
+}
+function formatElapsed(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  return String(minutes).padStart(2,"0") + ":" + String(remainder).padStart(2,"0");
+}
+async function refreshStudioCapture() {
+  if (!currentConnectionCode || !pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) return;
+  try {
+    const response = await fetch(BACKEND_URL + "/capture/latest/" + encodeURIComponent(currentConnectionCode));
+    const data = await response.json();
+    const capture = data?.capture;
+    if (!capture || !capture.imageBase64 || capture.capturedAt === lastCaptureTimestamp) return;
+    lastCaptureTimestamp = capture.capturedAt;
+    const image = document.getElementById("mega-capture-image");
+    const panel = document.getElementById("mega-capture-preview");
+    const time = document.getElementById("mega-capture-time");
+    if (image && panel) {
+      image.src = "data:image/png;base64," + capture.imageBase64;
+      panel.classList.add("visible");
+      if (time) time.textContent = new Date(capture.capturedAt).toLocaleTimeString("es-MX");
+    }
+    const status = document.getElementById("mega-capture-status");
+    if (status) status.textContent = "Última captura recibida del viewport de Roblox Studio.";
+  } catch (_) {}
+}
+async function requestStudioCapture() {
+  if (!currentConnectionCode || !activeProgressRequestId || !pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) return;
+  const button = document.getElementById("mega-capture-button");
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch(BACKEND_URL + "/capture/request", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ code:currentConnectionCode, requestId:createMegaRequestId() })
+    });
+    const data = await response.json().catch(() => ({}));
+    const status = document.getElementById("mega-capture-status");
+    if (status) status.textContent = data.ok
+      ? "Solicitud enviada al plugin. La captura aparecerá cuando Roblox Studio la entregue."
+      : (data.error || "No se pudo solicitar una captura.");
+  } catch (_) {
+    const status = document.getElementById("mega-capture-status");
+    if (status) status.textContent = "No se pudo contactar el servicio de capturas.";
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+function startAgentProgress(requestId) {
+  stopAgentProgress();
+  activeProgressRequestId = requestId;
+  progressStartedAt = Date.now();
+  const monitor = document.getElementById("mega-live-monitor");
+  if (monitor) monitor.hidden = false;
+  const grid = document.getElementById("mega-agent-grid");
+  if (grid) grid.textContent = "";
+  setMonitorStage("starting", "Preparando equipo y dependencias…");
+  const timer = document.getElementById("mega-live-timer");
+  const update = async () => {
+    if (!activeProgressRequestId || activeProgressRequestId !== requestId) return;
+    if (timer) timer.textContent = formatElapsed(Math.floor((Date.now() - progressStartedAt) / 1000));
+    try {
+      const response = await fetch(BACKEND_URL + "/chat/progress/" + encodeURIComponent(currentConnectionCode) + "?requestId=" + encodeURIComponent(requestId));
+      const data = await response.json();
+      if (data?.progress) {
+        renderProgress(data.progress);
+        if (["completed","failed","design-options-ready"].includes(data.progress.stage)) {
+          if (data.progress.stage !== "design-options-ready") stopAgentProgress(true);
+        }
+      }
+      await refreshStudioCapture();
+    } catch (_) {}
+  };
+  update();
+  progressPollTimer = setInterval(update, 1400);
+  if (pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) {
+    const captureButton = document.getElementById("mega-capture-button");
+    if (captureButton) captureButton.disabled = false;
+    const captureStatus = document.getElementById("mega-capture-status");
+    if (captureStatus) captureStatus.textContent = "Permiso del plugin disponible. Se solicitarán capturas mientras el trabajo esté activo.";
+    requestStudioCapture();
+    captureRequestTimer = setInterval(() => {
+      if (activeProgressRequestId === requestId) requestStudioCapture();
+    }, 15000);
+  } else {
+    const captureButton = document.getElementById("mega-capture-button");
+    if (captureButton) captureButton.disabled = true;
+    const captureStatus = document.getElementById("mega-capture-status");
+    if (captureStatus) captureStatus.textContent = "Actualiza el plugin MEGA con el módulo de capturas para habilitar esta función.";
+  }
+}
+function buildDesignPreview(option) {
+  const art = document.createElement("div");
+  art.className = "mega-design-art";
+  const palette = Array.isArray(option.palette) ? option.palette : [];
+  art.style.setProperty("--p1", palette[0] || "#174d91");
+  art.style.setProperty("--p2", palette[1] || "#ff852e");
+  art.style.setProperty("--p3", palette[2] || "#d6e8ff");
+  if (option.preview === "ui") {
+    const panel = document.createElement("div");
+    panel.className = "mega-mini-ui";
+    for (let i = 0; i < 3; i++) panel.appendChild(document.createElement("span"));
+    art.appendChild(panel);
+  } else if (option.preview === "organic") {
+    const shape = document.createElement("div");
+    shape.className = "mega-mini-organic";
+    art.appendChild(shape);
+  } else {
+    const shapes = document.createElement("div");
+    shapes.className = "mega-mini-structure";
+    for (let i = 0; i < 3; i++) shapes.appendChild(document.createElement("span"));
+    art.appendChild(shapes);
+  }
+  return art;
+}
+function renderDesignOptions(options, request) {
+  const panel = document.getElementById("mega-design-options");
+  const grid = document.getElementById("mega-design-grid");
+  if (!panel || !grid) return;
+  grid.textContent = "";
+  pendingDesignRequest = request;
+  options.slice(0,3).forEach(option => {
+    const card = document.createElement("article");
+    card.className = "mega-design-card";
+    const body = document.createElement("div");
+    body.className = "mega-design-body";
+    const title = document.createElement("strong");
+    title.textContent = option.title || "Propuesta MEGA";
+    const style = document.createElement("div");
+    style.className = "mega-design-style";
+    style.textContent = option.style || "Dirección visual";
+    const description = document.createElement("p");
+    description.textContent = option.description || "Una dirección visual preparada para tu proyecto.";
+    const palette = document.createElement("div");
+    palette.className = "mega-palette";
+    (option.palette || []).forEach(color => {
+      const swatch = document.createElement("span");
+      swatch.style.background = color;
+      swatch.title = color;
+      palette.appendChild(swatch);
+    });
+    const button = document.createElement("button");
+    button.className = "mega-design-choose";
+    button.type = "button";
+    button.textContent = "Elegir este diseño";
+    button.addEventListener("click", () => runSelectedDesign(option, button));
+    body.append(title, style, description, palette, button);
+    card.append(buildDesignPreview(option), body);
+    grid.appendChild(card);
+  });
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+async function postMegaRequest(request, designOnly = false) {
+  return fetch(BACKEND_URL + "/chat", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({
+      code:currentConnectionCode,
+      clientId,
+      message:request.message,
+      model:request.model,
+      buildMode:request.buildMode,
+      history:request.history,
+      requestId:request.requestId,
+      designOnly,
+      selectedDesign:request.selectedDesign || undefined
+    })
+  });
+}
+async function queueMegaAction(data) {
+  if (!data.action) return;
+  const queueRes = await fetch(BACKEND_URL + "/send", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ code:currentConnectionCode, script:JSON.stringify(data.action) })
+  });
+  const queueData = await queueRes.json().catch(() => ({}));
+  const queueMessage = !queueRes.ok || !queueData.ok
+    ? (queueData.error || "No se pudo poner la acción en la cola del plugin.")
+    : (Number(queueData.queuedActions || data.planCount || 1) > 1
+      ? "Plan encolado: " + Number(queueData.queuedActions || data.planCount) + " acciones. Mantén Roblox Studio abierto y revisa el resultado de cada paso."
+      : "Acción encolada para el plugin. Mantén Roblox Studio abierto y revisa el resultado.");
+  addMessage("ai", queueMessage);
+  chatHistory.push({ role:"model", text:queueMessage });
+}
+async function finishMegaResponse(response, pendingBubble) {
+  const data = await response.json().catch(() => ({}));
+  if (pendingBubble?.isConnected) pendingBubble.remove();
+  if (!response.ok || data.ok === false) {
+    const errorMessage = data.error || "El servidor no pudo procesar la solicitud.";
+    addMessage("ai", errorMessage);
+    chatHistory.push({ role:"model", text:errorMessage });
+    await saveCurrentConversation();
+    return false;
+  }
+  if (data.usage) renderTokenUsage(data.usage);
+  if (data.reply) {
+    addMessage("ai", data.reply);
+    addAgentTrace(data.agents);
+    chatHistory.push({ role:"model", text:data.reply });
+  } else {
+    const noReply = data.error || "No recibí una respuesta.";
+    addMessage("ai", noReply);
+    chatHistory.push({ role:"model", text:noReply });
+  }
+  await queueMegaAction(data);
+  await saveCurrentConversation();
+  return true;
+}
+async function runSelectedDesign(option, button) {
+  const request = pendingDesignRequest;
+  if (!request) return;
+  const sendBtn = document.getElementById("send-btn");
+  sendBtn.disabled = true;
+  document.querySelectorAll(".mega-design-choose").forEach(el => { el.disabled = true; });
+  const panel = document.getElementById("mega-design-options");
+  panel.hidden = true;
+  addMessage("ai", "Diseño seleccionado: " + (option.title || "Propuesta MEGA") + ". El equipo está construyendo esta dirección.");
+  startAgentProgress(createMegaRequestId());
+  const pending = document.createElement("div");
+  pending.className = "msg ai";
+  const logo = document.createElement("img");
+  logo.className = "avatar";
+  logo.alt = "";
+  logo.src = LOGO;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = "MEGA está integrando a los especialistas y revisando el resultado…";
+  pending.append(logo,bubble);
+  document.getElementById("chat-messages").appendChild(pending);
+  try {
+    const response = await postMegaRequest({
+      ...request,
+      requestId:activeProgressRequestId,
+      selectedDesign:option
+    }, false);
+    await finishMegaResponse(response, pending);
+  } catch (_) {
+    if (pending.isConnected) pending.remove();
+    addMessage("ai", "No pude contactar el backend de MEGA. No se aplicaron cambios.");
+    await saveCurrentConversation();
+  } finally {
+    pendingDesignRequest = null;
+    sendBtn.disabled = false;
+  }
+}
 async function sendMessage() {
   const input = document.getElementById("user-input");
   const sendBtn = document.getElementById("send-btn");
   const text = input.value.trim();
   if (!text || !isPluginConnected || !currentConnectionCode || sendBtn.disabled) return;
-
   const requiredTokens = dailyTokenCostForModel();
   if (dailyUsage.remaining < requiredTokens) {
     addMessage("ai", "No tienes suficientes tokens diarios para este modelo de compatibilidad. Selecciona MEGA o espera a la renovación diaria.");
     return;
   }
-
   if (!currentConversationId) startNewConversation();
   const requestedBuildMode = fullGameModeRequested ? "full-game" : "standard";
   fullGameModeRequested = false;
   sendBtn.disabled = true;
-
   chatHistory.push({ role:"user", text });
   addMessage("user", text);
   input.value = "";
   input.style.height = "110px";
-
-  // Persistencia local inmediata: no bloquea el envío mientras Render despierta.
   await saveCurrentConversation({ sync:false });
-  addMessage("ai", "MEGA está pensando...");
-  const pending = document.getElementById("chat-messages").lastElementChild;
-
+  const previousHistory = chatHistory.slice(0,-1).slice(-8);
+  const request = {
+    message:text,
+    model:selectedModelId,
+    buildMode:requestedBuildMode,
+    history:previousHistory,
+    requestId:createMegaRequestId()
+  };
+  startAgentProgress(request.requestId);
+  const pending = document.createElement("div");
+  pending.className = "msg ai";
+  const logo = document.createElement("img");
+  logo.className = "avatar";
+  logo.alt = "";
+  logo.src = LOGO;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = "MEGA está organizando el trabajo…";
+  pending.append(logo,bubble);
+  document.getElementById("chat-messages").appendChild(pending);
   try {
-    const res = await fetch(BACKEND_URL + "/chat", {
-      method:"POST",
-      headers:{ "Content-Type":"application/json" },
-      body: JSON.stringify({
-        code: currentConnectionCode,
-        clientId,
-        message: text,
-        model: selectedModelId,
-        buildMode: requestedBuildMode,
-        history: chatHistory.slice(0, -1).slice(-8)
-      })
-    });
-    const data = await res.json();
-    if (pending?.isConnected) pending.remove();
-
-    if (!res.ok || data.ok === false) {
-      if (data.usage) renderTokenUsage(data.usage);
-      const errorMessage = data.error || "El servidor no pudo procesar la solicitud.";
-      addMessage("ai", errorMessage);
-      chatHistory.push({ role:"model", text:errorMessage });
+    if (MODELS.find(model => model.id === selectedModelId)?.provider === "mega" && isVisualPrompt(text)) {
+      const response = await postMegaRequest(request, true);
+      const data = await response.json().catch(() => ({}));
+      if (pending.isConnected) pending.remove();
+      if (!response.ok || data.ok === false || !Array.isArray(data.designOptions) || data.designOptions.length !== 3) {
+        stopAgentProgress(true);
+        const errorMessage = data.error || "MEGA no pudo preparar las tres propuestas visuales.";
+        addMessage("ai", errorMessage);
+        chatHistory.push({ role:"model", text:errorMessage });
+        await saveCurrentConversation();
+        return;
+      }
+      renderDesignOptions(data.designOptions, { ...request, history:previousHistory });
+      setMonitorStage("design-options-ready", "Elige una de las tres propuestas para continuar.");
+      if (data.reply) {
+        addMessage("ai", data.reply);
+        chatHistory.push({ role:"model", text:data.reply });
+      }
       await saveCurrentConversation();
       return;
     }
-
-    if (data.usage) renderTokenUsage(data.usage);
-    if (data.reply) {
-      addMessage("ai", data.reply);
-      addAgentTrace(data.agents);
-      chatHistory.push({ role:"model", text:data.reply });
-    } else {
-      const noReply = data.error || "No recibí una respuesta.";
-      addMessage("ai", noReply);
-      chatHistory.push({ role:"model", text:noReply });
-    }
-
-    if (data.action) {
-      const queueRes = await fetch(BACKEND_URL + "/send", {
-        method:"POST",
-        headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({ code: currentConnectionCode, script: JSON.stringify(data.action) })
-      });
-      const queueData = await queueRes.json().catch(() => ({}));
-      const queueMessage = !queueRes.ok || !queueData.ok
-        ? (queueData.error || "No se pudo poner la acción en la cola del plugin.")
-        : (Number(queueData.queuedActions || data.planCount || 1) > 1
-          ? "Plan encolado: " + Number(queueData.queuedActions || data.planCount) + " acciones. Mantén Roblox Studio abierto y revisa el resultado de cada paso."
-          : "Acción encolada para el plugin. Mantén Roblox Studio abierto y revisa el resultado.");
-      addMessage("ai", queueMessage);
-      chatHistory.push({ role:"model", text:queueMessage });
-    }
-
-    await saveCurrentConversation();
-  } catch (e) {
-    if (pending?.isConnected) pending.remove();
+    const response = await postMegaRequest(request, false);
+    await finishMegaResponse(response, pending);
+  } catch (_) {
+    if (pending.isConnected) pending.remove();
+    stopAgentProgress(true);
     const errorMessage = "Error de conexión. Comprueba que el backend esté disponible y que el plugin siga conectado; después inténtalo de nuevo.";
     addMessage("ai", errorMessage);
     chatHistory.push({ role:"model", text:errorMessage });
@@ -901,6 +1231,7 @@ async function sendMessage() {
     sendBtn.disabled = false;
   }
 }
+
 let currentConversationId = "";
 let historyConversations = [];
 let historyReady = false;
