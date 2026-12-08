@@ -1,0 +1,25 @@
+name: MEGA website quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate inline JavaScript
+        run: node scripts/check-inline-js.js
+      - name: Check essential history UI and API integration
+        run: |
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');for(const x of ['history-list','history-save-state','/history/save','/history?clientId','startNewConversation','openConversation'])if(!h.includes(x))throw new Error('Missing MEGA history feature: '+x);console.log('MEGA history UI and API references present.');"
