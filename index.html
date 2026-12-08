@@ -278,6 +278,13 @@ body:before {
 @media(max-width:1050px){.main-nav{gap:12px}.main-nav a{font-size:12px}}@media(max-width:900px){.main-nav{order:3;width:100%;justify-content:center;flex-wrap:wrap}.header-inner{justify-content:center}.features{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.brand{margin-right:auto}.main-nav{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}.main-nav a{white-space:nowrap}.hero{padding:25px 19px;border-radius:23px}.hero h2{font-size:38px}.features,.cards{grid-template-columns:1fr}.stage{min-height:290px}.page{padding-inline:14px}}
 
 .team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}.team-card{display:flex;gap:12px;align-items:flex-start;padding:17px;border:1px solid rgba(74,144,255,.3);border-radius:16px;background:linear-gradient(145deg,rgba(8,39,94,.78),rgba(4,15,42,.9));box-shadow:0 12px 30px rgba(0,0,0,.14)}.team-card i{width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,#087aff,#0950c8);color:#fff}.team-card:nth-child(even) i{background:linear-gradient(140deg,#ffb21c,#ff5a13)}.team-card strong{display:block;font-size:13px;margin-bottom:5px}.team-card span{display:block;color:var(--muted);font-size:12px;line-height:1.5}.engine-tag{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,135,46,.38);background:rgba(255,135,46,.1);color:#ffd2ad;font-size:11px;font-weight:800;white-space:nowrap}.agent-trace{margin:0 22px 16px;padding:12px 14px;border:1px solid rgba(76,146,255,.25);border-radius:13px;background:rgba(7,29,68,.72)}.agent-trace-title{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#9dbbe7;font-weight:800;margin-bottom:8px}.agent-trace-list{display:flex;gap:7px;flex-wrap:wrap}.agent-chip{font-size:11px;color:#e7f1ff;border:1px solid rgba(91,153,255,.3);border-radius:999px;padding:6px 9px;background:rgba(39,133,255,.1)}.agent-chip b{color:#ffc18b;margin-right:4px}@media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.team-grid{grid-template-columns:1fr}.agent-trace{margin-inline:12px}}
+
+/* MEGA WORKSPACE — aplicación de producción */
+.workspace-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:38px 0 16px}.workspace-heading h3{font:700 clamp(24px,3vw,32px) 'Space Grotesk',sans-serif;margin:0;letter-spacing:-.04em}.workspace-heading p{margin:6px 0 0;color:#9eb6d8;font-size:13px}.save-state{display:inline-flex;align-items:center;gap:8px;color:#a9c5e8;font-size:12px;padding:9px 12px;border:1px solid rgba(89,158,255,.25);border-radius:999px;background:rgba(4,23,62,.7)}.save-state:before{content:"";width:7px;height:7px;border-radius:50%;background:#f5a742;box-shadow:0 0 12px currentColor}.save-state.saved:before{background:#45d69a}
+.workspace-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:stretch}.history-sidebar{min-width:0;min-height:680px;border:1px solid rgba(90,157,255,.27);border-radius:20px;background:linear-gradient(165deg,rgba(8,35,83,.96),rgba(3,14,39,.97));box-shadow:0 22px 55px rgba(0,0,0,.22);padding:15px;display:flex;flex-direction:column}.history-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.history-top h4{margin:0;font:700 15px 'Space Grotesk',sans-serif}.new-work-btn{border:1px solid rgba(255,169,75,.4);background:linear-gradient(120deg,#ffad31,#ff721c);color:#fff;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 8px 20px rgba(255,111,24,.18)}.history-search{width:100%;border:1px solid rgba(91,151,229,.22);background:#061632;color:#eff6ff;border-radius:10px;padding:10px 11px;font:inherit;font-size:12px;margin-bottom:12px;outline:none}.history-search:focus{border-color:#4c9cff;box-shadow:0 0 0 3px rgba(39,133,255,.12)}.history-list{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:590px}.history-empty{padding:18px 10px;color:#91a9cb;text-align:center;font-size:12px;line-height:1.6;border:1px dashed rgba(92,153,225,.24);border-radius:12px}.history-item{width:100%;text-align:left;border:1px solid transparent;background:rgba(8,26,58,.72);color:#dceaff;border-radius:12px;padding:11px 12px;cursor:pointer;transition:.18s}.history-item:hover,.history-item.active{background:rgba(29,91,172,.28);border-color:rgba(77,157,255,.45)}.history-item strong{display:block;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-item small{display:block;color:#8da9d0;font-size:10px;margin-top:5px}.chat-shell{min-width:0;border:1px solid rgba(91,157,255,.32);border-radius:20px;background:linear-gradient(160deg,rgba(5,22,54,.98),rgba(3,12,31,.98));box-shadow:0 24px 65px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}.chat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(87,151,235,.2);background:linear-gradient(90deg,rgba(8,42,99,.75),rgba(5,22,54,.7))}.chat-title-wrap{min-width:0}.chat-title-wrap strong{display:block;font:700 14px 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-title-wrap small{display:block;color:#8da9d0;font-size:11px;margin-top:3px}.chat-delete-btn{border:1px solid rgba(255,255,255,.1);background:rgba(10,27,58,.8);color:#a9bfdd;border-radius:9px;padding:8px 10px;font-size:11px;cursor:pointer}.chat-delete-btn:hover{border-color:rgba(255,135,46,.45);color:#ffc08a}#chat-messages{height:520px;min-height:360px;padding:22px;gap:18px;background:radial-gradient(ellipse at 90% 0%,rgba(15,83,173,.14),transparent 40%)}.msg{max-width:min(88%,760px);align-items:flex-start}.bubble{border-radius:15px!important;padding:14px 17px;font-size:13px;line-height:1.65;box-shadow:0 7px 22px rgba(0,0,0,.12)}.msg.ai .bubble{background:linear-gradient(145deg,#102b54,#0c1e3b);border:1px solid rgba(94,153,227,.18)}.msg.user .bubble{background:linear-gradient(130deg,#176fe0,#1552b1);border:1px solid rgba(117,183,255,.25)}.avatar{border-radius:12px;box-shadow:0 0 0 1px rgba(96,160,255,.25)}.composer{padding:14px;background:#06152f;border-top:1px solid rgba(83,146,229,.22);gap:10px}.build-prompts{background:#071a38;border-top:0;padding:14px 16px 10px}.quick-prompt{background:#0b2851;border-color:rgba(79,145,231,.28);color:#d4e5ff}.quick-prompt:hover{background:#10386e;border-color:#4b9cff}.build-mode-toggle{margin:0 14px 0;width:auto}.model-wrap{flex:0 0 190px}#model-btn{min-width:0;width:100%;height:48px;font-size:12px}#user-input{min-height:110px;height:110px;max-height:240px;background:#04132b;border-color:rgba(86,151,234,.28);font-size:13px;padding:14px}.composer #send-btn{width:48px;height:48px;flex:0 0 48px}.agent-trace{margin:0 22px 16px}.workspace-layout .chat-shell{min-height:680px}
+@media(max-width:900px){.workspace-layout{grid-template-columns:1fr}.history-sidebar{min-height:unset}.history-list{max-height:190px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-layout .chat-shell{min-height:unset}.workspace-heading{align-items:flex-start;flex-direction:column}#chat-messages{height:440px}.model-wrap{flex:1 1 100%}}
+@media(max-width:560px){.history-list{grid-template-columns:1fr}.chat-toolbar{padding:12px}.msg{max-width:100%}.bubble{font-size:12px;padding:12px 13px}.composer{padding:10px}.build-prompts{padding:12px}.workspace-heading{margin-top:28px}}
+
 </style>
 </head>
 <body>
@@ -383,7 +390,21 @@ body:before {
   </section>
 
   <section id="chat-area">
-    <div class="chat-shell">
+    <div class="workspace-heading">
+      <div><h3>Tu espacio de trabajo</h3><p>Proyectos, conversaciones y trabajos guardados de MEGA.</p></div>
+      <span class="save-state" id="history-save-state">Preparando historial…</span>
+    </div>
+    <div class="workspace-layout">
+      <aside class="history-sidebar" aria-label="Historial de trabajos">
+        <div class="history-top"><h4>Mis trabajos</h4><button class="new-work-btn" id="new-chat-btn" type="button"><i class="fa-solid fa-plus"></i> Nuevo</button></div>
+        <input class="history-search" id="history-search" type="search" placeholder="Buscar en el historial…" autocomplete="off">
+        <div class="history-list" id="history-list"><div class="history-empty">Tus trabajos aparecerán aquí cuando empieces a usar MEGA.</div></div>
+      </aside>
+      <div class="chat-shell">
+        <div class="chat-toolbar">
+          <div class="chat-title-wrap"><strong id="current-work-title">Nuevo trabajo</strong><small>MEGA · Roblox Studio Workspace</small></div>
+          <button class="chat-delete-btn" id="delete-work-btn" type="button" title="Eliminar este trabajo"><i class="fa-regular fa-trash-can"></i> Eliminar</button>
+        </div>
       <div id="chat-messages"></div>
       <div class="build-prompts" aria-label="Prompts de construcción rápida">
         <p class="build-prompts-label">Atajos para construir mejor · pulsa para preparar una petición</p>
@@ -403,6 +424,7 @@ body:before {
         </div>
         <textarea id="user-input" rows="2" placeholder="Dile a MEGA qué quieres crear o arreglar..."></textarea>
         <button class="btn btn-primary" id="send-btn" type="button" onclick="sendMessage()" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
       </div>
     </div>
   </section>
@@ -553,6 +575,8 @@ function connectWithCode() {
     safeStorage.setItem("abxConnectionCode", code);
     setConnected(true);
     hideConnectModal();
+    await loadHistory();
+    if (!currentConversationId) startNewConversation();
     const box = document.getElementById("chat-messages");
     if (!box.childElementCount) addMessage("ai", "Conectado. ¿Qué quieres crear en Roblox Studio?");
   })
@@ -679,7 +703,9 @@ async function sendMessage() {
   addMessage("user", text);
   input.value = "";
   input.style.height = "200px";
+  if (!currentConversationId) startNewConversation();
   chatHistory.push({ role:"user", text });
+  saveCurrentConversation();
   const sendBtn = document.getElementById("send-btn");
   sendBtn.disabled = true;
   addMessage("ai", "MEGA está pensando...");
@@ -711,6 +737,7 @@ async function sendMessage() {
       addMessage("ai", data.reply);
       addAgentTrace(data.agents);
       chatHistory.push({ role:"model", text:data.reply });
+      await saveCurrentConversation();
     } else {
       addMessage("ai", data.error || "No recibí una respuesta.");
     }
@@ -737,9 +764,188 @@ async function sendMessage() {
     sendBtn.disabled = false;
   }
 }
-async function initialize() {
+async 
+let currentConversationId = "";
+let historyConversations = [];
+let historyReady = false;
+let currentWorkTitle = "Nuevo trabajo";
+
+function newConversationId() {
+  return (typeof crypto !== "undefined" && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 3 | 8)).toString(16);
+      });
+}
+function setHistoryStatus(message, saved = false) {
+  const el = document.getElementById("history-save-state");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle("saved", saved);
+}
+function localHistoryKey() { return "megaLocalHistory:" + clientId; }
+function getLocalHistory() {
+  try { return JSON.parse(safeStorage.getItem(localHistoryKey()) || "[]"); }
+  catch (_) { return []; }
+}
+function saveLocalHistory() {
+  const items = getLocalHistory().filter(item => item.id !== currentConversationId);
+  items.unshift({
+    id: currentConversationId,
+    title: currentWorkTitle,
+    model: selectedModelId,
+    updatedAt: new Date().toISOString(),
+    messages: chatHistory.slice(-80)
+  });
+  safeStorage.setItem(localHistoryKey(), JSON.stringify(items.slice(0, 30)));
+}
+function renderHistory(items = historyConversations) {
+  const list = document.getElementById("history-list");
+  if (!list) return;
+  const search = (document.getElementById("history-search")?.value || "").trim().toLowerCase();
+  const filtered = items.filter(item => String(item.title || "").toLowerCase().includes(search));
+  list.textContent = "";
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "history-empty";
+    empty.textContent = search ? "No hay trabajos que coincidan con tu búsqueda." : "Todavía no hay trabajos guardados. Envía tu primera petición a MEGA.";
+    list.appendChild(empty);
+    return;
+  }
+  filtered.forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "history-item" + (item.id === currentConversationId ? " active" : "");
+    const title = document.createElement("strong");
+    title.textContent = item.title || "Nuevo trabajo";
+    const meta = document.createElement("small");
+    const date = item.updatedAt ? new Date(item.updatedAt) : null;
+    meta.textContent = (item.messageCount ?? (item.messages || []).length) + " mensajes · " +
+      (date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("es-MX") : "Guardado localmente");
+    button.append(title, meta);
+    button.addEventListener("click", () => openConversation(item.id));
+    list.appendChild(button);
+  });
+}
+async function loadHistory() {
+  if (!clientId) return;
+  setHistoryStatus("Sincronizando historial…");
+  try {
+    const res = await fetch(BACKEND_URL + "/history?clientId=" + encodeURIComponent(clientId));
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "Historial no disponible");
+    historyConversations = Array.isArray(data.conversations) ? data.conversations : [];
+    historyReady = true;
+    setHistoryStatus("Historial sincronizado", true);
+  } catch (error) {
+    historyConversations = getLocalHistory().map(item => ({
+      id: item.id, title: item.title, model: item.model,
+      messageCount: item.messages?.length || 0, updatedAt: item.updatedAt, messages: item.messages
+    }));
+    setHistoryStatus(historyConversations.length ? "Copia local · base de datos pendiente" : "Base de datos pendiente");
+  }
+  renderHistory();
+}
+async function saveCurrentConversation() {
+  if (!clientId || !currentConversationId || !chatHistory.length) return;
+  saveLocalHistory();
+  const firstUser = chatHistory.find(item => item.role === "user");
+  if (firstUser && currentWorkTitle === "Nuevo trabajo") {
+    currentWorkTitle = firstUser.text.replace(/\s+/g, " ").slice(0, 68) || "Nuevo trabajo";
+    document.getElementById("current-work-title").textContent = currentWorkTitle;
+  }
+  try {
+    const res = await fetch(BACKEND_URL + "/history/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        clientId, conversationId: currentConversationId,
+        title: currentWorkTitle, model: selectedModelId,
+        messages: chatHistory.slice(-80).map(item => ({
+          role: item.role === "model" ? "assistant" : "user",
+          content: item.text
+        }))
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo sincronizar");
+    historyReady = true;
+    setHistoryStatus("Guardado en la nube", true);
+    await loadHistory();
+  } catch (_) {
+    setHistoryStatus("Guardado en este navegador · falta conectar PostgreSQL");
+    historyConversations = getLocalHistory().map(item => ({
+      id: item.id, title: item.title, model: item.model,
+      messageCount: item.messages?.length || 0, updatedAt: item.updatedAt, messages: item.messages
+    }));
+    renderHistory();
+  }
+}
+async function openConversation(id) {
+  let conversation = null;
+  try {
+    const res = await fetch(BACKEND_URL + "/history/" + encodeURIComponent(id) +
+      "?clientId=" + encodeURIComponent(clientId));
+    const data = await res.json();
+    if (res.ok && data.ok) conversation = data.conversation;
+  } catch (_) {}
+  if (!conversation) {
+    conversation = getLocalHistory().find(item => item.id === id) || null;
+  }
+  if (!conversation) {
+    setHistoryStatus("No se pudo abrir el trabajo");
+    return;
+  }
+  currentConversationId = conversation.id;
+  currentWorkTitle = conversation.title || "Nuevo trabajo";
+  selectedModelId = conversation.model || selectedModelId;
+  chatHistory = (conversation.messages || []).map(item => ({
+    role: item.role === "assistant" ? "model" : item.role,
+    text: item.content ?? item.text ?? ""
+  }));
+  document.getElementById("current-work-title").textContent = currentWorkTitle;
+  document.getElementById("model-label").textContent = (MODELS.find(m => m.id === selectedModelId) || MODELS[0]).name;
+  const box = document.getElementById("chat-messages");
+  box.textContent = "";
+  chatHistory.forEach(item => addMessage(item.role === "user" ? "user" : "ai", item.text));
+  renderHistory();
+  setHistoryStatus("Trabajo recuperado", true);
+}
+function startNewConversation() {
+  currentConversationId = newConversationId();
+  currentWorkTitle = "Nuevo trabajo";
+  chatHistory = [];
+  document.getElementById("current-work-title").textContent = currentWorkTitle;
+  document.getElementById("chat-messages").textContent = "";
+  addMessage("ai", "Nuevo trabajo listo. Describe qué quieres crear, programar o mejorar en Roblox Studio.");
+  renderHistory();
+  setHistoryStatus("Nuevo trabajo");
+  document.getElementById("user-input").focus();
+}
+async function deleteCurrentConversation() {
+  if (!currentConversationId) return;
+  const id = currentConversationId;
+  if (!confirm("¿Eliminar este trabajo y su historial guardado?")) return;
+  try {
+    const res = await fetch(BACKEND_URL + "/history/" + encodeURIComponent(id) +
+      "?clientId=" + encodeURIComponent(clientId), { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo eliminar");
+  } catch (_) {}
+  const remaining = getLocalHistory().filter(item => item.id !== id);
+  safeStorage.setItem(localHistoryKey(), JSON.stringify(remaining));
+  historyConversations = historyConversations.filter(item => item.id !== id);
+  startNewConversation();
+  renderHistory();
+}
+
+function initialize() {
   setLogos();
   clientId = getOrCreateClientId();
+  document.getElementById("new-chat-btn")?.addEventListener("click", startNewConversation);
+  document.getElementById("delete-work-btn")?.addEventListener("click", deleteCurrentConversation);
+  document.getElementById("history-search")?.addEventListener("input", () => renderHistory());
   renderTokenUsage(dailyUsage);
   refreshTokenUsage();
   loadUser();
@@ -778,7 +984,9 @@ async function initialize() {
     }
     currentConnectionCode = savedCode;
     setConnected(true);
-    addMessage("ai", "Conexión verificada. ¿Qué quieres construir en Roblox Studio?");
+    await loadHistory();
+    if (historyConversations.length) await openConversation(historyConversations[0].id);
+    else startNewConversation();
   } catch (e) {}
 }
 document.querySelectorAll(".quick-prompt").forEach(button => {
