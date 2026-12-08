@@ -839,7 +839,10 @@ function createMegaRequestId() {
     : ("mega" + Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi, "");
 }
 function isVisualPrompt(text) {
-  return /\b(crea|crear|construye|construir|diseña|diseñar|modela|modelar|arma|monta|mapa|casa|edificio|torre|estadio|castillo|escenario|interfaz|hud|menú|menu|pantalla|fachada|decoración|decoracion)\b/i.test(String(text || ""));
+  const value = String(text || '');
+  const visualNoun = /\b(mapa|casa|edificio|torre|estadio|castillo|escenario|interfaz|hud|men[uú]|pantalla|fachada|decoraci[oó]n|[aá]rbol|animal|personaje|veh[ií]culo|puente|carretera|estructura|modelo 3d|modelo visual|tienda visual)\b/i;
+  const visualAction = /\b(construye|construir|diseña|diseñar|modela|modelar|decora|decorar|arma|monta)\b/i;
+  return visualNoun.test(value) || visualAction.test(value);
 }
 const MEGA_AGENT_META = {
   "mega-chat": { name:"MEGA CHAT", icon:"fa-comments" },
