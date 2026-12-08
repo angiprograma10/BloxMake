@@ -557,9 +557,9 @@ const LOGO = "logo-mega.webp?v=3";
 const BACKEND_URL = "https://abx-build-backend.onrender.com";
 let fullGameModeRequested = false;
 const MODELS = [
-  { id:"mega-lite", provider:"mega", name:"MEGA Lite", note:"Tareas rápidas con implementación completa, dependencias claras y alcance preciso.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
-  { id:"mega-lite-2", provider:"mega", name:"MEGA Lite 2.0", note:"Sistemas medianos coordinados, con revisión de rutas, lógica, geometría y UI.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
-  { id:"mega-lite-3-5", provider:"mega", name:"MEGA Lite 3.5", note:"Proyectos grandes con hasta cinco especialistas, integración y auditoría técnica.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
+  { id:"mega-lite", provider:"mega", name:"MEGA Lite", note:"Estándar profesional obligatorio: una solución completa, fiel al pedido y revisada en su contrato.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
+  { id:"mega-lite-2", provider:"mega", name:"MEGA Lite 2.0", note:"Todo lo de Lite, más planificación por dependencias y doble revisión técnica/visual.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
+  { id:"mega-lite-3-5", provider:"mega", name:"MEGA Lite 3.5", note:"Todo lo anterior, más arquitectura multidisciplinaria, integración y auditoría de producto.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
   { id:"mega-go", provider:"mega", name:"MEGA GO", note:"Juegos complejos: programación avanzada, VFX, interfaces y construcciones coordinadas.", price:"DE PAGA", plan:"paid", requiresPaidPlan:true },
   { id:"mega-max", provider:"mega", name:"MEGA MAX", note:"Proyectos completos con planificación profunda, integración y auditoría reforzada.", price:"DE PAGA", plan:"paid", requiresPaidPlan:true }
 ];
@@ -937,7 +937,7 @@ async function refreshStudioCapture() {
   if (!currentConnectionCode || !pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) return;
   try {
     const since = lastCaptureTimestamp ? Date.parse(lastCaptureTimestamp) : 0;
-    const response = await fetch(BACKEND_URL + "/capture/latest/" + encodeURIComponent(currentConnectionCode) + "?since=" + String(Number.isFinite(since) ? since : 0));
+    const response = await fetch(BACKEND_URL + "/capture/latest/" + encodeURIComponent(currentConnectionCode) + "?clientId=" + encodeURIComponent(clientId) + "&since=" + String(Number.isFinite(since) ? since : 0));
     const data = await response.json();
     const capture = data?.capture;
     if (!capture || !capture.imageBase64 || capture.capturedAt === lastCaptureTimestamp) return;
@@ -962,7 +962,7 @@ async function requestStudioCapture() {
     const response = await fetch(BACKEND_URL + "/capture/request", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify({ code:currentConnectionCode, requestId:createMegaRequestId() })
+      body:JSON.stringify({ code:currentConnectionCode, clientId, requestId:createMegaRequestId() })
     });
     const data = await response.json().catch(() => ({}));
     const status = document.getElementById("mega-capture-status");
