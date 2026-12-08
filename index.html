@@ -796,9 +796,9 @@ function saveLocalHistory() {
     title: currentWorkTitle,
     model: selectedModelId,
     updatedAt: new Date().toISOString(),
-    messages: chatHistory.slice(-80)
+    messages: chatHistory.slice(-20)
   });
-  safeStorage.setItem(localHistoryKey(), JSON.stringify(items.slice(0, 30)));
+  safeStorage.setItem(localHistoryKey(), JSON.stringify(items.slice(0, 12)));
 }
 function renderHistory(items = historyConversations) {
   const list = document.getElementById("history-list");
@@ -862,7 +862,7 @@ async function saveCurrentConversation() {
       body: JSON.stringify({
         clientId, conversationId: currentConversationId,
         title: currentWorkTitle, model: selectedModelId,
-        messages: chatHistory.slice(-80).map(item => ({
+        messages: chatHistory.slice(-50).map(item => ({
           role: item.role === "model" ? "assistant" : "user",
           content: item.text
         }))
