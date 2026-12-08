@@ -566,7 +566,7 @@ async function connectWithCode() {
     body: JSON.stringify({ code })
   })
   .then(r => r.json())
-  .then(data => {
+  .then(async data => {
     if (!data.ok) {
       alert("Código no encontrado. Genera uno nuevo en el plugin.");
       return;
