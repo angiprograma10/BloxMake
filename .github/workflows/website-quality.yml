@@ -23,3 +23,5 @@ jobs:
       - name: Check essential history UI and API integration
         run: |
           node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');for(const x of ['history-list','history-save-state','/history/save','/history?clientId','startNewConversation','openConversation'])if(!h.includes(x))throw new Error('Missing MEGA history feature: '+x);console.log('MEGA history UI and API references present.');"
+      - name: Check workspace regression contract
+        run: node scripts/check-workspace-contract.js
