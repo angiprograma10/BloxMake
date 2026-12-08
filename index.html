@@ -554,7 +554,7 @@ function setConnected(on) {
   document.getElementById("connect-prompt").style.display = on ? "none" : "block";
   document.getElementById("chat-area").style.display = on ? "block" : "none";
 }
-function connectWithCode() {
+async function connectWithCode() {
   const code = document.getElementById("connection-code").value.trim();
   if (!/^\d{5}$/.test(code)) {
     alert("Ingresa un código de 5 números.");
@@ -705,7 +705,7 @@ async function sendMessage() {
   input.style.height = "200px";
   if (!currentConversationId) startNewConversation();
   chatHistory.push({ role:"user", text });
-  saveCurrentConversation();
+  await saveCurrentConversation();
   const sendBtn = document.getElementById("send-btn");
   sendBtn.disabled = true;
   addMessage("ai", "MEGA está pensando...");
