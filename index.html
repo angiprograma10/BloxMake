@@ -940,7 +940,7 @@ async function deleteCurrentConversation() {
   renderHistory();
 }
 
-function initialize() {
+async function initialize() {
   setLogos();
   clientId = getOrCreateClientId();
   document.getElementById("new-chat-btn")?.addEventListener("click", startNewConversation);
