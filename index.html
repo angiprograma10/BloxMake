@@ -682,6 +682,19 @@ function setConnected(on) {
   document.getElementById("connect-prompt").style.display = on ? "none" : "block";
   document.getElementById("chat-area").style.display = on ? "block" : "none";
 }
+
+function updatePluginFeatures(data) {
+  pluginFeatures = Array.isArray(data?.plugin?.features) ? data.plugin.features : [];
+  const captureStatus = document.getElementById("mega-capture-status");
+  const captureButton = document.getElementById("mega-capture-button");
+  const captureTitle = document.getElementById("mega-capture-title");
+  const supported = pluginFeatures.includes("STUDIO_SCREEN_CAPTURE");
+  if (captureStatus) captureStatus.textContent = supported
+    ? "El plugin permite capturas temporales del viewport mientras MEGA trabaja."
+    : "Para habilitar capturas, el plugin debe actualizarse con el módulo de captura seguro.";
+  if (captureTitle) captureTitle.textContent = supported ? "Capturas en tiempo real de Roblox Studio" : "Vista previa de Roblox Studio";
+  if (captureButton) captureButton.disabled = !supported;
+}
 async function connectWithCode() {
   const code = document.getElementById("connection-code").value.trim();
   if (!/^\d{5}$/.test(code)) {
@@ -700,6 +713,7 @@ async function connectWithCode() {
       return;
     }
     currentConnectionCode = code;
+    updatePluginFeatures(data);
     safeStorage.setItem("abxConnectionCode", code);
     setConnected(true);
     hideConnectModal();
@@ -1210,6 +1224,7 @@ async function sendMessage() {
         return;
       }
       renderDesignOptions(data.designOptions, { ...request, history:previousHistory });
+      stopAgentProgress(true);
       setMonitorStage("design-options-ready", "Elige una de las tres propuestas para continuar.");
       if (data.reply) {
         addMessage("ai", data.reply);
@@ -1514,6 +1529,7 @@ async function initialize() {
       return;
     }
     currentConnectionCode = savedCode;
+    updatePluginFeatures(data);
     setConnected(true);
     await loadHistory();
     if (historyConversations.length) await openConversation(historyConversations[0].id);
