@@ -313,6 +313,72 @@ body:before {
   .workspace-layout #send-btn { margin-left:auto; }
 }
 
+
+/* MEGA LIVE WORKSPACE */
+.mega-live-monitor{margin:12px 14px 14px;padding:15px 16px;border:1px solid rgba(73,151,255,.34);border-radius:17px;background:radial-gradient(ellipse at 96% 0%,rgba(255,133,43,.12),transparent 34%),linear-gradient(135deg,rgba(7,34,81,.96),rgba(3,17,45,.98));box-shadow:0 14px 38px rgba(0,0,0,.22);overflow:hidden}
+.mega-live-monitor[hidden],.mega-design-options[hidden]{display:none!important}
+.mega-live-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.mega-live-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.mega-live-orb{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:white;background:linear-gradient(145deg,#1683ff,#ff852e);box-shadow:0 0 22px rgba(53,137,255,.35);animation:megaOrbPulse 2.1s ease-in-out infinite}
+.mega-live-heading strong{display:block;font:700 14px 'Space Grotesk',sans-serif}
+.mega-live-heading small{display:block;color:#9db6d9;font-size:11px;margin-top:3px}
+.mega-live-timer{font:700 12px 'Space Grotesk',sans-serif;color:#ffbd85;white-space:nowrap}
+.mega-progress-track{height:5px;border-radius:99px;overflow:hidden;background:rgba(113,159,220,.16);margin:9px 0 13px}
+.mega-progress-fill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#2489ff,#ff923d);transition:width .45s ease;box-shadow:0 0 14px rgba(55,144,255,.4)}
+.mega-agent-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mega-agent-card{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border-radius:12px;border:1px solid rgba(95,153,230,.18);background:rgba(8,27,62,.72);transition:border-color .2s,background .2s,transform .2s}
+.mega-agent-card.is-working{border-color:rgba(73,157,255,.7);background:linear-gradient(135deg,rgba(30,103,197,.25),rgba(8,28,62,.86));animation:megaAgentGlow 1.8s ease-in-out infinite}
+.mega-agent-card.is-completed{border-color:rgba(69,214,154,.38)}
+.mega-agent-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;color:#d8eaff;background:rgba(45,128,235,.2);font-size:12px}
+.mega-agent-card:nth-child(even) .mega-agent-icon{background:rgba(255,139,48,.16);color:#ffc18e}
+.mega-agent-copy{min-width:0}
+.mega-agent-copy strong{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mega-agent-copy small{display:block;font-size:9px;color:#93afd4;margin-top:3px}
+.mega-agent-status{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:0 0 6px;background:#7187a8}
+.is-working .mega-agent-status{background:#56b4ff;box-shadow:0 0 10px #56b4ff;animation:megaDotPulse .9s ease-in-out infinite}
+.is-completed .mega-agent-status{background:#45d69a;box-shadow:0 0 9px rgba(69,214,154,.6)}
+.mega-capture-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(95,153,230,.16)}
+.mega-capture-copy{font-size:11px;color:#a8bfdf;line-height:1.5}
+.mega-capture-copy strong{display:block;color:#e9f3ff;font-size:11px;margin-bottom:2px}
+.mega-capture-button{flex:0 0 auto;border:1px solid rgba(255,169,75,.32);border-radius:9px;padding:8px 10px;background:rgba(255,135,46,.1);color:#ffd1ad;font-size:10px;font-weight:800;cursor:pointer}
+.mega-capture-button:disabled{opacity:.5;cursor:not-allowed}
+.mega-capture-preview{display:none;margin-top:11px;overflow:hidden;border-radius:12px;border:1px solid rgba(95,153,230,.25);background:#06132e}
+.mega-capture-preview.visible{display:block}
+.mega-capture-preview img{display:block;width:100%;max-height:260px;object-fit:contain}
+.mega-capture-meta{display:flex;justify-content:space-between;padding:7px 10px;color:#9db6d9;font-size:10px}
+.mega-design-options{margin:0 14px 14px;padding:15px;border:1px solid rgba(255,151,67,.34);border-radius:17px;background:linear-gradient(145deg,rgba(9,35,81,.95),rgba(4,15,41,.98));box-shadow:0 14px 35px rgba(0,0,0,.2)}
+.mega-design-intro{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:13px}
+.mega-design-intro strong{font:700 14px 'Space Grotesk',sans-serif}
+.mega-design-intro p{margin:4px 0 0;font-size:11px;line-height:1.5;color:#9fb8dc}
+.mega-design-count{border:1px solid rgba(255,162,78,.3);color:#ffc38f;background:rgba(255,136,46,.1);padding:6px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap}
+.mega-design-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.mega-design-card{min-width:0;overflow:hidden;border:1px solid rgba(92,151,225,.28);border-radius:14px;background:rgba(4,20,49,.86);transition:transform .2s,border-color .2s,box-shadow .2s}
+.mega-design-card:hover{transform:translateY(-3px);border-color:rgba(255,155,73,.7);box-shadow:0 12px 26px rgba(0,0,0,.2)}
+.mega-design-art{height:126px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--p1),var(--p2) 60%,var(--p3))}
+.mega-design-art:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.12),transparent 46%,rgba(0,0,0,.2))}
+.mega-mini-structure{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:58%;height:58%;display:flex;align-items:end;justify-content:center;gap:6px}
+.mega-mini-structure span{display:block;width:23%;height:72%;border-radius:4px 4px 1px 1px;background:rgba(9,25,56,.72);border:1px solid rgba(255,255,255,.24);box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.mega-mini-structure span:nth-child(2){height:100%;width:29%;background:rgba(255,255,255,.22)}
+.mega-mini-ui{position:absolute;inset:15px 22%;border-radius:10px;padding:9px;background:rgba(5,17,44,.88);border:1px solid rgba(255,255,255,.38);box-shadow:0 8px 19px rgba(0,0,0,.2)}
+.mega-mini-ui:before{content:"";display:block;width:48%;height:7px;border-radius:5px;background:var(--p3);margin-bottom:8px}
+.mega-mini-ui span{display:block;height:7px;border-radius:4px;margin:5px 0;background:rgba(255,255,255,.42)}
+.mega-mini-ui span:nth-child(2){width:75%}.mega-mini-ui span:nth-child(3){width:92%;height:24px;background:rgba(255,255,255,.16)}
+.mega-mini-organic{position:absolute;width:54px;height:54px;left:50%;bottom:20px;transform:translateX(-50%);border-radius:48% 52% 38% 42%;background:var(--p2);border:2px solid rgba(255,255,255,.45);box-shadow:0 -20px 0 -8px var(--p3),-20px 8px 0 -12px var(--p3),20px 8px 0 -12px var(--p3),0 12px 20px rgba(0,0,0,.2)}
+.mega-design-body{padding:12px}
+.mega-design-body strong{display:block;font-size:12px;line-height:1.3}
+.mega-design-style{font-size:10px;color:#ffbf89;margin-top:4px;font-weight:700}
+.mega-design-body p{min-height:58px;margin:8px 0;color:#9fb6d6;font-size:10px;line-height:1.5}
+.mega-palette{display:flex;gap:5px;margin:9px 0 11px}
+.mega-palette span{width:19px;height:19px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+.mega-design-choose{width:100%;border:0;border-radius:9px;padding:9px 8px;background:linear-gradient(100deg,#2686ff,#ff852e);color:white;font-size:10px;font-weight:900;cursor:pointer}
+.mega-design-choose:disabled{opacity:.5;cursor:wait}
+@keyframes megaOrbPulse{0%,100%{box-shadow:0 0 14px rgba(53,137,255,.22)}50%{box-shadow:0 0 27px rgba(255,137,47,.45)}}
+@keyframes megaAgentGlow{0%,100%{box-shadow:0 0 0 rgba(50,145,255,0)}50%{box-shadow:0 0 17px rgba(50,145,255,.17)}}
+@keyframes megaDotPulse{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.2)}}
+@media(max-width:900px){.mega-agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mega-design-grid{grid-template-columns:1fr}.mega-design-card{display:grid;grid-template-columns:38% minmax(0,1fr)}.mega-design-art{height:100%;min-height:150px}.mega-design-body p{min-height:0}}
+@media(max-width:560px){.mega-live-monitor,.mega-design-options{margin-inline:9px;padding:12px}.mega-agent-grid{gap:6px}.mega-agent-card{padding:8px 7px;gap:6px}.mega-agent-copy strong{font-size:9px}.mega-capture-strip{align-items:flex-start;flex-direction:column}.mega-capture-button{width:100%}.mega-design-card{grid-template-columns:35% minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.mega-live-orb,.mega-agent-card.is-working,.mega-agent-status{animation:none!important}.mega-progress-fill{transition:none}}
+
 </style>
 </head>
 <body>
@@ -433,6 +499,17 @@ body:before {
           <div class="chat-title-wrap"><strong id="current-work-title">Nuevo trabajo</strong><small>MEGA · Roblox Studio Workspace</small></div>
           <button class="chat-delete-btn" id="delete-work-btn" type="button" title="Eliminar este trabajo"><i class="fa-regular fa-trash-can"></i> Eliminar</button>
         </div>
+        <section class="mega-live-monitor" id="mega-live-monitor" hidden aria-live="polite">
+          <div class="mega-live-head"><div class="mega-live-heading"><span class="mega-live-orb"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><strong>MEGA está trabajando</strong><small id="mega-live-stage">Preparando tu solicitud…</small></div></div><span class="mega-live-timer" id="mega-live-timer">00:00</span></div>
+          <div class="mega-progress-track"><div class="mega-progress-fill" id="mega-progress-fill"></div></div>
+          <div class="mega-agent-grid" id="mega-agent-grid"></div>
+          <div class="mega-capture-strip"><div class="mega-capture-copy"><strong id="mega-capture-title">Vista previa de Roblox Studio</strong><span id="mega-capture-status">Las capturas aparecen cuando el plugin actualizado concede permiso.</span></div><button class="mega-capture-button" id="mega-capture-button" type="button" disabled><i class="fa-solid fa-camera"></i> Solicitar captura</button></div>
+          <div class="mega-capture-preview" id="mega-capture-preview"><img id="mega-capture-image" alt="Captura reciente del viewport de Roblox Studio"><div class="mega-capture-meta"><span>Captura temporal de Roblox Studio</span><span id="mega-capture-time"></span></div></div>
+        </section>
+        <section class="mega-design-options" id="mega-design-options" hidden>
+          <div class="mega-design-intro"><div><strong>Elige la dirección visual de este trabajo</strong><p>MEGA preparó tres propuestas. Selecciona una para que el equipo la convierta en el trabajo real de Roblox Studio.</p></div><span class="mega-design-count">3 PROPUESTAS</span></div>
+          <div class="mega-design-grid" id="mega-design-grid"></div>
+        </section>
       <div id="chat-messages"></div>
       <div class="build-prompts" aria-label="Prompts de construcción rápida">
         <p class="build-prompts-label">Atajos para construir mejor · pulsa para preparar una petición</p>
