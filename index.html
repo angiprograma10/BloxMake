@@ -933,7 +933,8 @@ function formatElapsed(seconds) {
 async function refreshStudioCapture() {
   if (!currentConnectionCode || !pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) return;
   try {
-    const response = await fetch(BACKEND_URL + "/capture/latest/" + encodeURIComponent(currentConnectionCode));
+    const since = lastCaptureTimestamp ? Date.parse(lastCaptureTimestamp) : 0;
+    const response = await fetch(BACKEND_URL + "/capture/latest/" + encodeURIComponent(currentConnectionCode) + "?since=" + String(Number.isFinite(since) ? since : 0));
     const data = await response.json();
     const capture = data?.capture;
     if (!capture || !capture.imageBase64 || capture.capturedAt === lastCaptureTimestamp) return;
@@ -1492,6 +1493,7 @@ async function initialize() {
   document.getElementById("new-chat-btn")?.addEventListener("click", startNewConversation);
   document.getElementById("delete-work-btn")?.addEventListener("click", deleteCurrentConversation);
   document.getElementById("history-search")?.addEventListener("input", () => renderHistory());
+  document.getElementById("mega-capture-button")?.addEventListener("click", requestStudioCapture);
   renderTokenUsage(dailyUsage);
   refreshTokenUsage();
   loadUser();
