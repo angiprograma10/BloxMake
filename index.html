@@ -1012,6 +1012,7 @@ function startAgentProgress(requestId) {
   if (grid) grid.textContent = "";
   setMonitorStage("starting", "Preparando equipo y dependencias…");
   const timer = document.getElementById("mega-live-timer");
+  let captureTailUntil = 0;
   const update = async () => {
     if (!activeProgressRequestId || activeProgressRequestId !== requestId) return;
     if (timer) timer.textContent = formatElapsed(Math.floor((Date.now() - progressStartedAt) / 1000));
@@ -1020,8 +1021,17 @@ function startAgentProgress(requestId) {
       const data = await response.json();
       if (data?.progress) {
         renderProgress(data.progress);
-        if (["completed","failed","design-options-ready"].includes(data.progress.stage)) {
-          if (data.progress.stage !== "design-options-ready") stopAgentProgress(true);
+        if (data.progress.stage === "failed" || data.progress.stage === "design-options-ready") {
+          stopAgentProgress(true);
+        } else if (data.progress.stage === "completed") {
+          if (pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) {
+            if (!captureTailUntil) captureTailUntil = Date.now() + 60000;
+            const status = document.getElementById("mega-capture-status");
+            if (status) status.textContent = "MEGA terminó el plan. Manteniendo capturas automáticas mientras Roblox Studio aplica las acciones…";
+            if (Date.now() >= captureTailUntil) stopAgentProgress(true);
+          } else {
+            stopAgentProgress(true);
+          }
         }
       }
       await refreshStudioCapture();
