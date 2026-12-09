@@ -598,6 +598,7 @@ let currentUser = null;
 let dailyUsage = { dailyLimit: 10, used: 0, remaining: 10 };
 let clientId = "";
 let configuredProviders = null;
+let textInferenceStatus = null;
 let pluginFeatures = [];
 let pendingDesignRequest = null;
 let activeProgressRequestId = "";
@@ -802,6 +803,7 @@ async function refreshModelAvailability() {
     const data = await response.json();
     if (response.ok && data.ok && data.providers) {
       configuredProviders = data.providers;
+      textInferenceStatus = data.textInference || null;
       const current = MODELS.find(model => model.id === selectedModelId);
       if (current && !configuredProviders[current.provider]) {
         const fallback = MODELS.find(model => configuredProviders[model.provider]);
@@ -834,7 +836,9 @@ function renderModels() {
       ? "Plan de paga. Se activará cuando esté lista la suscripción."
       : inferenceReady
         ? model.note
-        : "Puedes seleccionarlo; el motor de inferencia todavía no está conectado.";
+        : textInferenceStatus?.reasonCode === "TEXT_INFERENCE_NOT_CONFIGURED"
+          ? "Falta el motor de texto en Render. HF_TOKEN solo sirve para imágenes; configura GEMINI_API_KEY o MEGA_INFERENCE_URL."
+          : "Puedes seleccionarlo; el motor de inferencia todavía no está conectado.";
     left.appendChild(note);
     const price = document.createElement("span");
     price.className = "price";
