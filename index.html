@@ -1013,6 +1013,7 @@ function startAgentProgress(requestId) {
   setMonitorStage("starting", "Preparando equipo y dependencias…");
   const timer = document.getElementById("mega-live-timer");
   let captureTailUntil = 0;
+  let lastStudioActivityId = "";
   const update = async () => {
     if (!activeProgressRequestId || activeProgressRequestId !== requestId) return;
     if (timer) timer.textContent = formatElapsed(Math.floor((Date.now() - progressStartedAt) / 1000));
@@ -1021,13 +1022,27 @@ function startAgentProgress(requestId) {
       const data = await response.json();
       if (data?.progress) {
         renderProgress(data.progress);
-        if (data.progress.stage === "failed" || data.progress.stage === "design-options-ready") {
+        const activity = data.progress.studioActivity;
+        if (activity?.id && activity.id !== lastStudioActivityId) {
+          lastStudioActivityId = activity.id;
+          if (pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) {
+            captureTailUntil = Math.max(captureTailUntil, Date.now() + 180000);
+            const status = document.getElementById("mega-capture-status");
+            if (status) status.textContent = activity.status === "applied"
+              ? "Roblox Studio confirmó un avance. Solicitando una captura nueva automáticamente…"
+              : "Una acción de Studio reportó un problema. Capturando el estado actual…";
+            requestStudioCapture();
+          }
+        }
+        if (data.progress.stage === "design-options-ready") {
           stopAgentProgress(true);
-        } else if (data.progress.stage === "completed") {
+        } else if (data.progress.stage === "failed" || data.progress.stage === "completed") {
           if (pluginFeatures.includes("STUDIO_SCREEN_CAPTURE")) {
             if (!captureTailUntil) captureTailUntil = Date.now() + 60000;
             const status = document.getElementById("mega-capture-status");
-            if (status) status.textContent = "MEGA terminó el plan. Manteniendo capturas automáticas mientras Roblox Studio aplica las acciones…";
+            if (status) status.textContent = data.progress.stage === "completed"
+              ? "MEGA terminó el plan. Manteniendo capturas automáticas mientras Roblox Studio aplica las acciones…"
+              : "MEGA encontró un error. Conservando la captura del estado parcial de Roblox Studio…";
             if (Date.now() >= captureTailUntil) stopAgentProgress(true);
           } else {
             stopAgentProgress(true);
@@ -1061,7 +1076,7 @@ function buildDesignPreview(option) {
   if (typeof option.imageBase64 === "string" && option.imageBase64.length > 1000) {
     art.classList.add("has-generated-image");
     const image = document.createElement("img");
-    image.alt = "Propuesta visual generada por Nano Banana: " + String(option.title || "Diseño MEGA");
+    image.alt = "Propuesta visual generada por FLUX.1 Schnell: " + String(option.title || "Diseño MEGA");
     image.loading = "eager";
     image.src = "data:" + (option.imageMimeType || "image/png") + ";base64," + option.imageBase64;
     art.appendChild(image);
