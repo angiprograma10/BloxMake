@@ -379,6 +379,30 @@ body:before {
 @media(max-width:560px){.mega-live-monitor,.mega-design-options{margin-inline:9px;padding:12px}.mega-agent-grid{gap:6px}.mega-agent-card{padding:8px 7px;gap:6px}.mega-agent-copy strong{font-size:9px}.mega-capture-strip{align-items:flex-start;flex-direction:column}.mega-capture-button{width:100%}.mega-design-card{grid-template-columns:35% minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.mega-live-orb,.mega-agent-card.is-working,.mega-agent-status{animation:none!important}.mega-progress-fill{transition:none}}
 
+
+/* MEGA Studio 2026 — visual polish and image-first proposals */
+.mega-design-art.has-generated-image{height:auto;min-height:190px;aspect-ratio:16/9;background:#06142e}
+.mega-design-art.has-generated-image:before{display:none}
+.mega-design-art.has-generated-image img{display:block;width:100%;height:100%;min-height:190px;max-height:260px;object-fit:contain;background:linear-gradient(145deg,#071a3a,#0b2855)}
+.mega-design-card{box-shadow:0 14px 34px rgba(0,0,0,.2);border-color:rgba(94,157,255,.34)}
+.mega-design-card:hover{transform:translateY(-4px);border-color:rgba(255,167,87,.8);box-shadow:0 18px 40px rgba(0,0,0,.28),0 0 28px rgba(35,125,255,.12)}
+.mega-design-body{padding:15px 16px 17px}
+.mega-design-choose{width:100%;margin-top:10px;min-height:42px;border:1px solid rgba(255,192,126,.42);border-radius:11px;background:linear-gradient(105deg,#ffad28,#ff6a1b);color:#fff;font-weight:800;box-shadow:0 9px 22px rgba(255,112,28,.2);transition:transform .18s,filter .18s}
+.mega-design-choose:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
+.mega-capture-strip{border-top-color:rgba(94,157,255,.24);padding-top:14px}
+.mega-capture-preview{box-shadow:0 12px 32px rgba(0,0,0,.24)}
+.mega-capture-preview img{max-height:420px;min-height:190px;object-fit:contain;background:radial-gradient(ellipse at 50% 0%,#173d78,#06132e 72%)}
+.mega-live-monitor{border:1px solid rgba(79,151,255,.34);background:radial-gradient(ellipse at 95% 0%,rgba(20,104,230,.18),transparent 38%),linear-gradient(145deg,rgba(7,29,70,.98),rgba(3,13,37,.98));box-shadow:0 22px 55px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.045)}
+.workspace-layout .chat-shell{border-color:rgba(80,148,255,.3);box-shadow:0 24px 70px rgba(0,0,0,.28),0 0 35px rgba(0,79,190,.07)}
+.workspace-layout .history-sidebar{border-color:rgba(80,148,255,.28)}
+.chat-toolbar{background:linear-gradient(100deg,rgba(8,38,92,.94),rgba(8,20,48,.96))}
+#chat-messages{scroll-behavior:smooth}
+.msg.ai .bubble{box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.composer{background:linear-gradient(180deg,#08172f,#061126)}
+#user-input{transition:border-color .2s,box-shadow .2s}
+#user-input:focus{border-color:#4c9cff;box-shadow:0 0 0 4px rgba(39,133,255,.12)}
+@media(max-width:700px){.mega-design-grid{grid-template-columns:1fr}.mega-design-art.has-generated-image{min-height:170px}.mega-design-art.has-generated-image img{min-height:170px}.mega-capture-preview img{max-height:280px}}
+
 </style>
 </head>
 <body>
@@ -503,7 +527,7 @@ body:before {
           <div class="mega-live-head"><div class="mega-live-heading"><span class="mega-live-orb"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><strong>MEGA está trabajando</strong><small id="mega-live-stage">Preparando tu solicitud…</small></div></div><span class="mega-live-timer" id="mega-live-timer">00:00</span></div>
           <div class="mega-progress-track"><div class="mega-progress-fill" id="mega-progress-fill"></div></div>
           <div class="mega-agent-grid" id="mega-agent-grid"></div>
-          <div class="mega-capture-strip"><div class="mega-capture-copy"><strong id="mega-capture-title">Vista previa de Roblox Studio</strong><span id="mega-capture-status">Las capturas aparecen cuando el plugin actualizado concede permiso.</span></div><button class="mega-capture-button" id="mega-capture-button" type="button" disabled><i class="fa-solid fa-camera"></i> Solicitar captura</button></div>
+          <div class="mega-capture-strip"><div class="mega-capture-copy"><strong id="mega-capture-title">Roblox Studio · Vista en directo</strong><span id="mega-capture-status">Con permiso inicial, MEGA solicita y muestra capturas automáticamente durante la construcción.</span></div><button class="mega-capture-button" id="mega-capture-button" type="button" disabled><i class="fa-solid fa-camera"></i> Capturar ahora</button></div>
           <div class="mega-capture-preview" id="mega-capture-preview"><img id="mega-capture-image" alt="Captura reciente del viewport de Roblox Studio"><div class="mega-capture-meta"><span>Captura temporal de Roblox Studio</span><span id="mega-capture-time"></span></div></div>
         </section>
         <section class="mega-design-options" id="mega-design-options" hidden>
@@ -1009,11 +1033,11 @@ function startAgentProgress(requestId) {
     const captureButton = document.getElementById("mega-capture-button");
     if (captureButton) captureButton.disabled = false;
     const captureStatus = document.getElementById("mega-capture-status");
-    if (captureStatus) captureStatus.textContent = "Permiso del plugin disponible. Se solicitarán capturas mientras el trabajo esté activo.";
+    if (captureStatus) captureStatus.textContent = "Captura automática activa. MEGA actualizará esta vista mientras construye en Studio.";
     requestStudioCapture();
     captureRequestTimer = setInterval(() => {
       if (activeProgressRequestId === requestId) requestStudioCapture();
-    }, 15000);
+    }, 8000);
   } else {
     const captureButton = document.getElementById("mega-capture-button");
     if (captureButton) captureButton.disabled = true;
@@ -1024,6 +1048,15 @@ function startAgentProgress(requestId) {
 function buildDesignPreview(option) {
   const art = document.createElement("div");
   art.className = "mega-design-art";
+  if (typeof option.imageBase64 === "string" && option.imageBase64.length > 1000) {
+    art.classList.add("has-generated-image");
+    const image = document.createElement("img");
+    image.alt = "Propuesta visual generada por Nano Banana: " + String(option.title || "Diseño MEGA");
+    image.loading = "eager";
+    image.src = "data:" + (option.imageMimeType || "image/png") + ";base64," + option.imageBase64;
+    art.appendChild(image);
+    return art;
+  }
   const palette = Array.isArray(option.palette) ? option.palette : [];
   art.style.setProperty("--p1", palette[0] || "#174d91");
   art.style.setProperty("--p2", palette[1] || "#ff852e");
