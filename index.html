@@ -1243,7 +1243,15 @@ async function sendMessage() {
   const input = document.getElementById("user-input");
   const sendBtn = document.getElementById("send-btn");
   const text = input.value.trim();
-  if (!text || !isPluginConnected || !currentConnectionCode || sendBtn.disabled) return;
+  if (!text || sendBtn.disabled) return;
+  if (!currentConnectionCode) {
+    addMessage("ai", "Primero genera un código desde el plugin MEGA en Roblox Studio y conéctalo aquí para enviar trabajos.");
+    return;
+  }
+  if (!isPluginConnected) {
+    addMessage("ai", "La página todavía no detecta el plugin conectado. Comprueba el código de cinco dígitos y que Roblox Studio siga abierto; después vuelve a enviar tu petición.");
+    return;
+  }
   const requiredTokens = dailyTokenCostForModel();
   if (dailyUsage.remaining < requiredTokens) {
     addMessage("ai", "No tienes suficientes tokens diarios para este modelo de compatibilidad. Selecciona MEGA o espera a la renovación diaria.");
