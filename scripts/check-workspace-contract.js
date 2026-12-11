@@ -33,7 +33,16 @@ const send = section('async function sendMessage() {', 'let currentConversationI
 assert.ok(send.indexOf('sendBtn.disabled = true') < send.indexOf('await saveCurrentConversation({ sync:false })'),
   'El botón debe bloquearse antes de guardar/enviar.');
 assert.match(send, /fullGameModeRequested = false/);
-assert.match(send, /if \(!text \|\| !isPluginConnected \|\| !currentConnectionCode \|\| sendBtn\.disabled\) return/);
+assert.match(send, /if \(!text \|\| sendBtn\.disabled\) return/);
+assert.match(send, /if \(!currentConnectionCode\)/);
+assert.match(send, /if \(!isPluginConnected\)/);
+
+// The live Studio monitor must sit beside the chat on desktop and become visible
+// while a MEGA task is running, rather than being buried inside the message stream.
+assert.match(html, /id="mega-live-sidebar"/);
+assert.match(html, /grid-template-columns:\s*250px\s+minmax\(0,1fr\)\s+320px/);
+assert.match(html, /const sidePanel = document\.getElementById\("mega-live-sidebar"\)/);
+assert.match(html, /sidePanel\.hidden = false/);
 
 const remove = section('async function deleteCurrentConversation() {', 'async function initialize() {');
 assert.match(remove, /data\.code !== "HISTORY_DATABASE_NOT_CONFIGURED"/);
