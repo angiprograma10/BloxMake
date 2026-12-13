@@ -1234,8 +1234,8 @@ function renderDesignOptions(options, request) {
   if (introCopy) introCopy.textContent = readyReferences === 3
     ? "Las tres referencias visuales están listas. Cada propuesta tiene su propia imagen generada; elige la que mejor represente tu objetivo."
     : readyReferences > 0
-      ? "MEGA generó " + readyReferences + " de 3 imágenes. Las propuestas restantes se mantienen visibles y se identifican como pendientes; una imagen fallida no cancela las demás."
-      : "Las tres propuestas se conservaron, pero el servicio gratuito de imágenes no devolvió referencias en esta solicitud. No se mostrarán imágenes ficticias como si fueran resultados reales.";
+      ? "MEGA generó " + readyReferences + " de 3 imágenes. Las otras propuestas muestran vistas previas locales distintas y etiquetadas como respaldo; una imagen fallida no cancela las demás."
+      : "El servicio gratuito de imágenes no respondió en esta solicitud. Las tres tarjetas muestran vistas previas conceptuales locales, claramente etiquetadas; no se presentan como imágenes generadas por IA.";
   options.slice(0,3).forEach(option => {
     const card = document.createElement("article");
     card.className = "mega-design-card";
