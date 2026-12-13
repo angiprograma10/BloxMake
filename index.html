@@ -470,8 +470,8 @@ body:before{opacity:.08;background-size:56px 56px}
   <section class="hero">
     <div>
       <div class="eyebrow"><i class="fa-solid fa-bolt"></i> IA para Roblox Studio</div>
-      <h2 class="font">Convierte tus ideas en juegos <em>increíbles</em></h2>
-      <p class="lead">MEGA analiza tu objetivo, coordina especialistas en Roblox, construye soluciones conectadas y revisa dependencias antes de enviar acciones a Studio. Conecta el plugin con tu código de 5 dígitos.</p>
+      <h2 class="font">De la idea al <em>juego real.</em></h2>
+      <p class="lead">MEGA comprende lo que necesitas, diseña una solución, coordina BUILD, UI y SCRIPTING, y revisa que cada parte encaje antes de aplicarla en Roblox Studio.</p>
       <div class="cta-row">
         <button class="btn btn-primary" type="button" onclick="showConnectModal()"><i class="fa-solid fa-plug"></i> Conectar plugin</button>
         <button class="btn btn-ghost" type="button" onclick="document.getElementById('ejemplos').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-layer-group"></i> Ver qué puede crear</button>
@@ -517,7 +517,8 @@ body:before{opacity:.08;background-size:56px 56px}
 
   <div class="section-title" id="equipo-mega"><div><h3 class="font">Un equipo de IA especializado</h3><p>MEGA DIRECTOR coordina a los especialistas necesarios para cada trabajo.</p></div><span class="engine-tag"><i class="fa-solid fa-bolt"></i> MEGA ENGINE 2.0</span></div>
   <section class="team-grid" aria-label="Especialistas de MEGA">
-    <article class="team-card"><i class="fa-solid fa-diagram-project"></i><div><strong>MEGA DIRECTOR</strong><span>Planifica el proyecto, reparte tareas, define dependencias y mantiene un contrato común de nombres y rutas.</span></div></article>
+    <article class="team-card"><i class="fa-solid fa-comments"></i><div><strong>MEGA CHAT</strong><span>Comprende preguntas, explica Luau, diagnostica errores y mantiene el contexto sin ejecutar cambios que no has pedido.</span></div></article>
+    <article class="team-card"><i class="fa-solid fa-diagram-project"></i><div><strong>MEGA DIRECTOR</strong><span>Planifica el proyecto, reparte tareas, define dependencias y mantiene un contrato común de nombres, rutas y colores.</span></div></article>
     <article class="team-card"><i class="fa-solid fa-cubes"></i><div><strong>MEGA BUILD</strong><span>Diseño 3D con escala, proporciones, coordenadas, apoyos, huecos, alineación y distribución espacial.</span></div></article>
     <article class="team-card"><i class="fa-solid fa-code"></i><div><strong>MEGA SCRIPTING</strong><span>Luau, arquitectura cliente-servidor, eventos, validación, depuración y sistemas conectados.</span></div></article>
     <article class="team-card"><i class="fa-solid fa-window-maximize"></i><div><strong>MEGA UI</strong><span>Interfaces con jerarquía visual, tamaños calculados, márgenes, contraste y controles funcionales.</span></div></article>
@@ -621,9 +622,9 @@ const LOGO = "logo-mega.webp?v=3";
 const BACKEND_URL = "https://abx-build-backend.onrender.com";
 let fullGameModeRequested = false;
 const MODELS = [
-  { id:"mega-lite", provider:"mega", name:"MEGA Lite", note:"Estándar profesional obligatorio: una solución completa, fiel al pedido y revisada en su contrato.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
-  { id:"mega-lite-2", provider:"mega", name:"MEGA Lite 2.0", note:"Todo lo de Lite, más planificación por dependencias y doble revisión técnica/visual.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
-  { id:"mega-lite-3-5", provider:"mega", name:"MEGA Lite 3.5", note:"Todo lo anterior, más arquitectura multidisciplinaria, integración y auditoría de producto.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
+  { id:"mega-lite", provider:"mega", name:"MEGA Lite", note:"Mismo estándar de trabajo de Lite 3.5, con revisión unificada para conservar su ventana original de respuesta.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
+  { id:"mega-lite-2", provider:"mega", name:"MEGA Lite 2.0", note:"Perfil compacto para trabajos rápidos y coordinación de hasta cuatro especialidades.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
+  { id:"mega-lite-3-5", provider:"mega", name:"MEGA Lite 3.5", note:"Mismo nivel de construcción con dos auditorías independientes y una ventana de ejecución más amplia.", price:"GRATIS", plan:"free", requiresPaidPlan:false },
   { id:"mega-go", provider:"mega", name:"MEGA GO", note:"Juegos complejos: programación avanzada, VFX, interfaces y construcciones coordinadas.", price:"DE PAGA", plan:"paid", requiresPaidPlan:true },
   { id:"mega-max", provider:"mega", name:"MEGA MAX", note:"Proyectos completos con planificación profunda, integración y auditoría reforzada.", price:"DE PAGA", plan:"paid", requiresPaidPlan:true }
 ];
