@@ -381,7 +381,10 @@ body:before {
 
 
 /* MEGA Studio 2026 — visual polish and image-first proposals */
-.mega-design-art.has-generated-image{height:auto;min-height:190px;aspect-ratio:16/9;background:#06142e}.mega-design-art.reference-image-unavailable{height:auto;min-height:190px;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 0%,#12376c,#06142e 72%);display:grid;place-items:center}.reference-image-notice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#a9bfdf;font-size:11px;text-align:center;padding:16px}.reference-image-notice i{font-size:28px;color:#ffb26f}.mega-design-art.reference-image-unavailable:before{display:none}
+.mega-design-art.has-generated-image{height:auto;min-height:190px;aspect-ratio:16/9;background:#06142e}
+.mega-design-art.reference-image-fallback{position:relative;min-height:190px;aspect-ratio:16/9;background:#06142e;overflow:hidden}
+.mega-design-art.reference-image-fallback img{display:block;width:100%;height:100%;min-height:190px;object-fit:cover}
+.reference-fallback-badge{position:absolute;left:10px;bottom:10px;display:inline-flex;max-width:calc(100% - 20px);padding:6px 8px;border-radius:7px;background:rgba(3,12,28,.82);border:1px solid rgba(255,255,255,.16);color:#d7e5f7;font-size:8px;font-weight:800;letter-spacing:.08em}.mega-design-art.reference-image-unavailable{height:auto;min-height:190px;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 0%,#12376c,#06142e 72%);display:grid;place-items:center}.reference-image-notice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#a9bfdf;font-size:11px;text-align:center;padding:16px}.reference-image-notice i{font-size:28px;color:#ffb26f}.mega-design-art.reference-image-unavailable:before{display:none}
 .mega-design-art.has-generated-image:before{display:none}
 .mega-design-art.has-generated-image img{display:block;width:100%;height:100%;min-height:190px;max-height:260px;object-fit:contain;background:linear-gradient(145deg,#071a3a,#0b2855)}
 .mega-design-card{box-shadow:0 14px 34px rgba(0,0,0,.2);border-color:rgba(94,157,255,.34)}
@@ -1125,6 +1128,84 @@ function startAgentProgress(requestId) {
     if (captureStatus) captureStatus.textContent = "Actualiza el plugin a MEGA v11.2.0 y concede el permiso inicial de capturas de Roblox Studio para activar la vista automática.";
   }
 }
+function buildLocalDesignPreviewSvg(option) {
+  const sourcePalette = Array.isArray(option.palette) ? option.palette : [];
+  const palette = sourcePalette.slice(0,3).map((color,index) =>
+    typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color)
+      ? color
+      : ["#17365c","#8eb4d8","#ff8a3d"][index]
+  );
+  while (palette.length < 3) palette.push(["#17365c","#8eb4d8","#ff8a3d"][palette.length]);
+  const [base, secondary, accent] = palette;
+  let scene = "";
+  if (option.preview === "ui") {
+    scene = `
+      <rect x="180" y="54" width="440" height="340" rx="24" fill="#071327" opacity=".94" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/>
+      <rect x="210" y="82" width="380" height="58" rx="12" fill="${base}"/>
+      <rect x="235" y="103" width="170" height="14" rx="7" fill="#ffffff" opacity=".9"/>
+      <rect x="210" y="164" width="178" height="192" rx="13" fill="${secondary}" opacity=".9"/>
+      <rect x="410" y="164" width="180" height="82" rx="13" fill="#ffffff" opacity=".12"/>
+      <rect x="430" y="184" width="118" height="10" rx="5" fill="#ffffff" opacity=".65"/>
+      <rect x="430" y="205" width="88" height="8" rx="4" fill="#ffffff" opacity=".35"/>
+      <rect x="410" y="264" width="180" height="92" rx="13" fill="${base}"/>
+      <rect x="430" y="283" width="136" height="12" rx="6" fill="#ffffff" opacity=".7"/>
+      <rect x="430" y="309" width="84" height="26" rx="8" fill="${accent}"/>
+    `;
+  } else if (option.preview === "environment") {
+    scene = `
+      <path d="M0 285 L138 150 L245 245 L370 105 L520 255 L640 155 L800 290 V450 H0Z" fill="${base}"/>
+      <path d="M0 335 L170 220 L300 315 L485 190 L650 320 L800 225 V450 H0Z" fill="${secondary}" opacity=".88"/>
+      <path d="M0 350 Q190 300 360 350 T800 340 V450 H0Z" fill="${accent}" opacity=".85"/>
+      <circle cx="660" cy="105" r="47" fill="#fff3d6" opacity=".92"/>
+      <path d="M0 390 Q180 355 360 390 T800 380 V450 H0Z" fill="${base}" opacity=".55"/>
+    `;
+  } else if (option.preview === "organic") {
+    scene = `
+      <path d="M0 350 Q130 310 240 348 T480 345 T800 335 V450 H0Z" fill="${base}" opacity=".9"/>
+      <path d="M400 340 C365 250 380 178 420 110 C452 174 458 254 430 340Z" fill="${secondary}"/>
+      <path d="M405 236 C308 218 272 157 289 104 C365 105 413 157 405 236Z" fill="${accent}"/>
+      <path d="M422 202 C475 115 555 106 606 142 C574 221 505 249 422 202Z" fill="${secondary}" opacity=".92"/>
+      <path d="M412 290 C325 280 287 239 297 193 C373 191 416 228 412 290Z" fill="${accent}" opacity=".9"/>
+      <path d="M430 340 Q420 225 436 112" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="8"/>
+    `;
+  } else {
+    scene = `
+      <ellipse cx="410" cy="370" rx="260" ry="38" fill="#020817" opacity=".4"/>
+      <path d="M190 250 L385 130 L580 245 L380 360Z" fill="${secondary}"/>
+      <path d="M190 250 L380 360 L380 410 L190 300Z" fill="${base}"/>
+      <path d="M380 360 L580 245 L580 302 L380 410Z" fill="${accent}"/>
+      <path d="M265 205 L385 132 L506 205 L385 279Z" fill="${base}"/>
+      <path d="M265 205 L385 279 L385 330 L265 258Z" fill="${accent}" opacity=".9"/>
+      <path d="M385 279 L506 205 L506 258 L385 330Z" fill="${secondary}"/>
+      <rect x="343" y="295" width="37" height="65" fill="#0b1a32" opacity=".8"/>
+      <rect x="420" y="257" width="36" height="34" rx="3" fill="#e9f4ff" opacity=".78"/>
+    `;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+    <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${base}"/><stop offset="1" stop-color="#071327"/></linearGradient></defs>
+    <rect width="800" height="450" fill="url(#bg)"/>
+    <circle cx="90" cy="70" r="150" fill="${accent}" opacity=".10"/>
+    <circle cx="720" cy="390" r="180" fill="${secondary}" opacity=".12"/>
+    ${scene}
+    <path d="M30 30 H770" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
+    <circle cx="754" cy="27" r="5" fill="${accent}"/>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+function showLocalDesignFallback(art, option) {
+  art.classList.remove("has-generated-image", "reference-image-unavailable");
+  art.classList.add("reference-image-fallback");
+  art.textContent = "";
+  const image = document.createElement("img");
+  image.alt = "Vista previa conceptual local para " + String(option.title || "propuesta MEGA");
+  image.loading = "eager";
+  image.decoding = "async";
+  image.src = buildLocalDesignPreviewSvg(option);
+  const label = document.createElement("span");
+  label.className = "reference-fallback-badge";
+  label.textContent = "VISTA PREVIA LOCAL · IMAGEN IA NO DISPONIBLE";
+  art.append(image, label);
+}
 function buildDesignPreview(option) {
   const art = document.createElement("div");
   art.className = "mega-design-art";
@@ -1134,27 +1215,12 @@ function buildDesignPreview(option) {
     image.alt = "Propuesta visual generada por FLUX.1 Schnell: " + String(option.title || "Diseño MEGA");
     image.loading = "eager";
     image.decoding = "async";
-    image.onerror = () => {
-      art.classList.remove("has-generated-image");
-      art.classList.add("reference-image-unavailable");
-      art.textContent = "No se pudo cargar esta referencia. MEGA mantuvo las otras propuestas.";
-    };
+    image.onerror = () => showLocalDesignFallback(art, option);
     image.src = "data:" + (option.imageMimeType || "image/png") + ";base64," + option.imageBase64;
     art.appendChild(image);
     return art;
   }
-  art.classList.add("reference-image-unavailable");
-  const notice = document.createElement("div");
-  notice.className = "reference-image-notice";
-  const icon = document.createElement("i");
-  icon.className = "fa-regular fa-image";
-  const text = document.createElement("span");
-  const statusReason = option.imageErrorCode === "MEGA_HF_FLUX_AUTH_REQUIRED" || option.imageErrorCode === "MEGA_HF_FLUX_AUTH"
-    ? "Falta configurar el acceso gratuito a imágenes."
-    : "Esta referencia no llegó a generarse. MEGA intentó las otras propuestas por separado.";
-  text.textContent = option.imageStatus === "pending" ? "Generando referencia…" : statusReason;
-  notice.append(icon, text);
-  art.appendChild(notice);
+  showLocalDesignFallback(art, option);
   return art;
 }
 function renderDesignOptions(options, request) {
