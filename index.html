@@ -843,6 +843,82 @@ function addMessage(role, text) {
   container.appendChild(row);
   container.scrollTop = container.scrollHeight;
 }
+
+function inferLearningCategory() {
+  const lastUserMessage = [...chatHistory].reverse().find(item => item.role === "user")?.text || "";
+  if (/\b(error|fall[oa]|bug|depur|arregl|repar|debug)\b/i.test(lastUserMessage)) return "debugging";
+  if (/\b(ui|interfaz|hud|men[uú]|bot[oó]n|pantalla|inventario)\b/i.test(lastUserMessage)) return "ui";
+  if (/\b(script|luau|c[oó]digo|funci[oó]n|remoteevent|datastore)\b/i.test(lastUserMessage)) return "scripting";
+  if (/\b(casa|mapa|modelo|constru|edificio|estadio|obby|escenario|pieza)\b/i.test(lastUserMessage)) return "build";
+  return "other";
+}
+
+function addLearningFeedback() {
+  const container = document.getElementById("chat-messages");
+  if (!container || !clientId) return;
+  const row = document.createElement("div");
+  row.className = "msg ai";
+  const spacer = document.createElement("span");
+  spacer.className = "avatar";
+  spacer.setAttribute("aria-hidden", "true");
+  spacer.style.visibility = "hidden";
+  const panel = document.createElement("div");
+  panel.className = "bubble";
+  panel.style.padding = "10px 13px";
+  panel.style.maxWidth = "min(420px, 82vw)";
+  const question = document.createElement("div");
+  question.textContent = "¿Qué tan útil fue el plan de MEGA?";
+  question.style.fontSize = "12px";
+  question.style.marginBottom = "8px";
+  question.style.color = "#cbd8ec";
+  const actions = document.createElement("div");
+  actions.style.display = "flex";
+  actions.style.flexWrap = "wrap";
+  actions.style.gap = "7px";
+  const status = document.createElement("small");
+  status.style.display = "block";
+  status.style.marginTop = "7px";
+  status.style.color = "#9aabc4";
+  const choices = [
+    { label:"Sí, cumplió", rating:5, outcome:"success" },
+    { label:"Parcialmente", rating:3, outcome:"partial" },
+    { label:"No cumplió", rating:1, outcome:"failure" }
+  ];
+  choices.forEach(choice => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = choice.label;
+    button.style.cssText = "border:1px solid rgba(86,162,255,.35);background:rgba(39,133,255,.12);color:#eaf2ff;border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer";
+    button.addEventListener("click", async () => {
+      actions.querySelectorAll("button").forEach(item => { item.disabled = true; item.style.opacity = ".55"; });
+      status.textContent = "Guardando retroalimentación…";
+      try {
+        const response = await fetch(BACKEND_URL + "/learning/feedback", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body:JSON.stringify({
+            clientId,
+            rating:choice.rating,
+            outcome:choice.outcome,
+            category:inferLearningCategory(),
+            tags:[]
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo guardar.");
+        status.textContent = "Gracias. MEGA usará esta señal para mejorar futuros trabajos.";
+      } catch (_) {
+        status.textContent = "No se pudo guardar todavía. La memoria se activará cuando el backend actualizado esté disponible.";
+        actions.querySelectorAll("button").forEach(item => { item.disabled = false; item.style.opacity = "1"; });
+      }
+    });
+    actions.appendChild(button);
+  });
+  panel.append(question, actions, status);
+  row.append(spacer, panel);
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+}
 async function refreshModelAvailability() {
   try {
     const response = await fetch(BACKEND_URL + "/");
@@ -1317,6 +1393,7 @@ async function finishMegaResponse(response, pendingBubble) {
     addMessage("ai", data.reply);
     addAgentTrace(data.agents);
     chatHistory.push({ role:"model", text:data.reply });
+    addLearningFeedback();
   } else {
     const noReply = data.error || "No recibí una respuesta.";
     addMessage("ai", noReply);
