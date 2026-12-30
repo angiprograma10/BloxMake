@@ -632,6 +632,10 @@ body:before{opacity:.08;background-size:56px 56px}
     <h3 class="font" id="bridge-modal-title">Conectar Roblox Studio a MEGA</h3>
     <p>Este puente permite que MEGA consulte tu proyecto mediante el MCP oficial de Studio. Se conecta desde tu PC hacia MEGA por HTTPS y no abre puertos entrantes.</p>
     <div class="bridge-status-line"><span id="bridge-status-dot-modal" style="width:9px;height:9px;border-radius:50%;background:#f87171;flex-shrink:0"></span><span id="bridge-status-detail">Puente local desconectado.</span></div>
+    <div id="bridge-test-wrap" style="display:none;margin-top:12px">
+      <button class="btn btn-ghost" id="bridge-test-btn" type="button" onclick="testBridgeConnection()">Probar conexión con Studio</button>
+      <pre id="bridge-test-result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:#b9d7ff;font-size:11px"></pre>
+    </div>
     <div id="bridge-command-wrap">
       <p><strong>1.</strong> Descarga y extrae el paquete del puente.</p>
       <p><strong>2.</strong> Abre una terminal dentro de la carpeta extraída y ejecuta este comando:</p>
@@ -782,6 +786,8 @@ async function refreshStudioBridgeStatus() {
     if (detail) detail.textContent = connected
       ? "Puente conectado. Herramientas de lectura disponibles: " + (Array.isArray(data.tools) ? data.tools.length : 0) + "."
       : "Puente local desconectado.";
+    const testWrap = document.getElementById("bridge-test-wrap");
+    if (testWrap) testWrap.style.display = connected ? "block" : "none";
   } catch (error) {
     const detail = document.getElementById("bridge-status-detail");
     if (detail) detail.textContent = "No se pudo consultar el estado del puente.";
@@ -816,6 +822,41 @@ async function startBridgePairing() {
   } catch (error) {
     alert("No se pudo iniciar la vinculación. Comprueba que el backend de MEGA tenga el puente actualizado. " + error.message);
     if (button) button.textContent = "Generar código de conexión";
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+async function testBridgeConnection() {
+  const button = document.getElementById("bridge-test-btn");
+  const output = document.getElementById("bridge-test-result");
+  if (button) { button.disabled = true; button.textContent = "Consultando Roblox Studio…"; }
+  if (output) output.textContent = "Enviando una consulta de solo lectura…";
+  try {
+    const queuedResponse = await fetch(BACKEND_URL + "/bridge/command", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ clientId, tool:"list_roblox_studios", args:{} })
+    });
+    const queued = await queuedResponse.json();
+    if (!queuedResponse.ok || !queued.ok || !queued.commandId) {
+      throw new Error(queued.error || "No se pudo enviar la consulta al puente.");
+    }
+    const deadline = Date.now() + 35000;
+    while (Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 900));
+      const response = await fetch(BACKEND_URL + "/bridge/result/" + encodeURIComponent(queued.commandId) + "?clientId=" + encodeURIComponent(clientId));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo recuperar el resultado.");
+      if (data.result) {
+        if (output) output.textContent = JSON.stringify(data.result, null, 2).slice(0, 5000);
+        if (button) button.textContent = "Prueba completada";
+        return;
+      }
+    }
+    throw new Error("El puente no respondió a tiempo. Comprueba que la ventana del puente siga abierta.");
+  } catch (error) {
+    if (output) output.textContent = "No se pudo completar la prueba: " + error.message;
+    if (button) button.textContent = "Reintentar prueba";
   } finally {
     if (button) button.disabled = false;
   }
