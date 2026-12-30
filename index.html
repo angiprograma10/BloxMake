@@ -644,7 +644,7 @@ body:before{opacity:.08;background-size:56px 56px}
         <button class="btn btn-primary" type="button" onclick="copyBridgeCommand()"><i class="fa-solid fa-copy"></i> Copiar comando</button>
         <a class="btn btn-ghost" href="https://github.com/angiprograma10/abx-build-backend/archive/refs/heads/mega-local-studio-bridge.zip" target="_blank" rel="noopener">Descargar puente</a>
       </div>
-      <p class="bridge-warning">Necesitas Node.js 18 o posterior. Esta versión solo permite lectura: todavía no modifica scripts ni ejecuta código.</p>
+      <p class="bridge-warning">Necesitas Node.js 24 LTS o 26 LTS. Esta versión solo permite lectura: todavía no modifica scripts ni ejecuta código.</p>
     </div>
     <div class="bridge-actions">
       <button class="btn btn-primary" id="bridge-pair-btn" type="button" onclick="startBridgePairing()">Generar código de conexión</button>
@@ -791,6 +791,11 @@ function setLogos() {
 
 async function refreshStudioBridgeStatus() {
   if (!clientId) return;
+  if (!bridgeClientSecret) {
+    const detail = document.getElementById("bridge-status-detail");
+    if (detail) detail.textContent = "El navegador no pudo crear una credencial segura. Abre MEGA mediante HTTPS y recarga.";
+    return;
+  }
   try {
     const response = await fetch(BACKEND_URL + "/bridge/status?clientId=" + encodeURIComponent(clientId), {
       headers: { "X-MEGA-Bridge-Secret": bridgeClientSecret }
@@ -822,6 +827,10 @@ function hideBridgeModal() {
   document.getElementById("bridge-modal").classList.remove("show");
 }
 async function startBridgePairing() {
+  if (!bridgeClientSecret) {
+    alert("No se pudo crear una credencial segura para el navegador. Recarga MEGA mediante HTTPS e inténtalo otra vez.");
+    return;
+  }
   const button = document.getElementById("bridge-pair-btn");
   if (button) { button.disabled = true; button.textContent = "Generando código…"; }
   try {
@@ -848,6 +857,10 @@ async function startBridgePairing() {
   }
 }
 async function testBridgeConnection() {
+  if (!bridgeClientSecret) {
+    alert("No se pudo crear una credencial segura para el navegador. Recarga MEGA mediante HTTPS.");
+    return;
+  }
   const button = document.getElementById("bridge-test-btn");
   const output = document.getElementById("bridge-test-result");
   if (button) { button.disabled = true; button.textContent = "Consultando Roblox Studio…"; }
