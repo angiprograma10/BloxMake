@@ -245,7 +245,7 @@ body:before {
 .bridge-modal-card h3 { margin:0 0 8px; font-size:22px; }
 .bridge-modal-card p { color:var(--muted); line-height:1.55; margin:8px 0 14px; }
 .bridge-status-line { display:flex; align-items:center; gap:9px; padding:11px 13px; border-radius:12px; background:rgba(39,133,255,.09); border:1px solid rgba(39,133,255,.2); font-size:13px; }
-#bridge-status-dot { width:9px; height:9px; border-radius:50%; background:#f87171; flex-shrink:0; }
+#bridge-status-dot { color:#f87171; }
 #bridge-command-wrap { display:none; margin-top:14px; padding:14px; border-radius:12px; background:#071226; border:1px solid rgba(79,153,255,.25); }
 #bridge-command { display:block; white-space:normal; overflow-wrap:anywhere; color:#ffd2a6; font-size:12px; line-height:1.5; user-select:all; }
 .bridge-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
@@ -781,7 +781,7 @@ async function refreshStudioBridgeStatus() {
     const dot = document.getElementById("bridge-status-dot");
     const modalDot = document.getElementById("bridge-status-dot-modal");
     if (label) label.textContent = connected ? "Studio MCP en línea" : "Studio MCP";
-    if (dot) dot.style.background = connected ? "#4ade80" : "#f87171";
+    if (dot) dot.style.color = connected ? "#4ade80" : "#f87171";
     if (modalDot) modalDot.style.background = connected ? "#4ade80" : "#f87171";
     if (detail) detail.textContent = connected
       ? "Puente conectado. Herramientas de lectura disponibles: " + (Array.isArray(data.tools) ? data.tools.length : 0) + "."
