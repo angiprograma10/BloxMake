@@ -963,7 +963,7 @@ async function connectWithCode() {
   fetch(BACKEND_URL + "/connect", {
     method:"POST",
     headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify({ code })
+    body: JSON.stringify({ code, clientId })
   })
   .then(r => r.json())
   .then(async data => {
@@ -1917,7 +1917,7 @@ async function initialize() {
     const res = await fetch(BACKEND_URL + "/connect", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
-      body: JSON.stringify({ code: savedCode })
+      body: JSON.stringify({ code: savedCode, clientId })
     });
     const data = await res.json();
     if (!data.ok) {
