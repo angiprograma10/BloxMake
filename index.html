@@ -688,6 +688,7 @@ let dailyUsage = { dailyLimit: 10, used: 0, remaining: 10 };
 let clientId = "";
 let bridgeStatusTimer = null;
 let bridgePairCommand = "";
+let bridgeClientSecret = "";
 let configuredProviders = null;
 let textInferenceStatus = null;
 let pluginFeatures = [];
@@ -731,6 +732,24 @@ function getOrCreateClientId() {
   }
   return id;
 }
+function getOrCreateBridgeClientSecret() {
+  const key = "megaBridgeClientSecret";
+  try {
+    const existing = sessionStorage.getItem(key) || "";
+    if (/^[0-9a-f]{64}$/i.test(existing)) return existing;
+  } catch (error) {
+    // Si sessionStorage no está disponible, se conserva solo durante esta carga.
+  }
+  if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") {
+    throw new Error("El navegador no permite generar una credencial segura. Abre MEGA mediante HTTPS.");
+  }
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const secret = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+  try { sessionStorage.setItem(key, secret); } catch (error) {}
+  return secret;
+}
+
 function renderTokenUsage(usage) {
   if (usage && Number.isFinite(Number(usage.remaining))) dailyUsage = usage;
   const count = document.getElementById("token-count");
@@ -773,7 +792,9 @@ function setLogos() {
 async function refreshStudioBridgeStatus() {
   if (!clientId) return;
   try {
-    const response = await fetch(BACKEND_URL + "/bridge/status?clientId=" + encodeURIComponent(clientId));
+    const response = await fetch(BACKEND_URL + "/bridge/status?clientId=" + encodeURIComponent(clientId), {
+      headers: { "X-MEGA-Bridge-Secret": bridgeClientSecret }
+    });
     const data = await response.json();
     const connected = response.ok && data.ok && data.connected === true;
     const label = document.getElementById("bridge-status-text");
@@ -807,7 +828,7 @@ async function startBridgePairing() {
     const response = await fetch(BACKEND_URL + "/bridge/pair/start", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify({ clientId })
+      body:JSON.stringify({ clientId, clientSecret: bridgeClientSecret })
     });
     const data = await response.json();
     if (!response.ok || !data.ok || !data.pairingCode) {
@@ -834,7 +855,7 @@ async function testBridgeConnection() {
   try {
     const queuedResponse = await fetch(BACKEND_URL + "/bridge/command", {
       method:"POST",
-      headers:{ "Content-Type":"application/json" },
+      headers:{ "Content-Type":"application/json", "X-MEGA-Bridge-Secret": bridgeClientSecret },
       body:JSON.stringify({ clientId, tool:"list_roblox_studios", args:{} })
     });
     const queued = await queuedResponse.json();
@@ -844,11 +865,17 @@ async function testBridgeConnection() {
     const deadline = Date.now() + 35000;
     while (Date.now() < deadline) {
       await new Promise(resolve => setTimeout(resolve, 900));
-      const response = await fetch(BACKEND_URL + "/bridge/result/" + encodeURIComponent(queued.commandId) + "?clientId=" + encodeURIComponent(clientId));
+      const response = await fetch(BACKEND_URL + "/bridge/result/" + encodeURIComponent(queued.commandId) + "?clientId=" + encodeURIComponent(clientId), {
+        headers: { "X-MEGA-Bridge-Secret": bridgeClientSecret }
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo recuperar el resultado.");
       if (data.result) {
         if (output) output.textContent = JSON.stringify(data.result, null, 2).slice(0, 5000);
+        if (data.result.isError) {
+          if (button) button.textContent = "La prueba encontró un error";
+          throw new Error("Roblox Studio respondió, pero la herramienta devolvió un error.");
+        }
         if (button) button.textContent = "Prueba completada";
         return;
       }
@@ -1836,6 +1863,11 @@ async function deleteCurrentConversation() {
 async function initialize() {
   setLogos();
   clientId = getOrCreateClientId();
+  try {
+    bridgeClientSecret = getOrCreateBridgeClientSecret();
+  } catch (error) {
+    console.warn("Studio MCP no puede generar una credencial segura:", error.message);
+  }
   refreshStudioBridgeStatus();
   if (!bridgeStatusTimer) bridgeStatusTimer = setInterval(refreshStudioBridgeStatus, 8000);
   document.getElementById("new-chat-btn")?.addEventListener("click", startNewConversation);
