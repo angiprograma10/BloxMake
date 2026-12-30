@@ -239,6 +239,20 @@ body:before {
   color:#8190a7; font-size:12px;
 }
 .site-footer strong { color:#d5e4ff; }
+#bridge-modal { display:none; position:fixed; inset:0; z-index:82; background:rgba(3,8,16,.82); align-items:center; justify-content:center; padding:20px; }
+#bridge-modal.show { display:flex; }
+.bridge-modal-card { width:100%; max-width:540px; background:#101d35; border:1px solid rgba(79,153,255,.35); border-radius:22px; padding:26px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+.bridge-modal-card h3 { margin:0 0 8px; font-size:22px; }
+.bridge-modal-card p { color:var(--muted); line-height:1.55; margin:8px 0 14px; }
+.bridge-status-line { display:flex; align-items:center; gap:9px; padding:11px 13px; border-radius:12px; background:rgba(39,133,255,.09); border:1px solid rgba(39,133,255,.2); font-size:13px; }
+#bridge-status-dot { width:9px; height:9px; border-radius:50%; background:#f87171; flex-shrink:0; }
+#bridge-command-wrap { display:none; margin-top:14px; padding:14px; border-radius:12px; background:#071226; border:1px solid rgba(79,153,255,.25); }
+#bridge-command { display:block; white-space:normal; overflow-wrap:anywhere; color:#ffd2a6; font-size:12px; line-height:1.5; user-select:all; }
+.bridge-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+.bridge-actions .btn { flex:1; justify-content:center; }
+.bridge-download { display:inline-block; color:#83baff; font-size:13px; margin-top:12px; }
+.bridge-warning { font-size:12px!important; color:#ffc48a!important; }
+@media(max-width:560px){.bridge-modal-card{padding:20px}.bridge-actions .btn{min-width:100%}}
 #connect-modal {
   display:none; position:fixed; inset:0; z-index:80;
   background:rgba(3,8,16,.78); align-items:center; justify-content:center; padding:20px;
@@ -462,6 +476,10 @@ body:before{opacity:.08;background-size:56px 56px}
         <i class="fa-solid fa-plug" id="plug-icon" style="color:#f87171"></i>
         <span id="plugin-status-text">Plugin desconectado</span>
       </button>
+      <button class="pill" id="bridge-status" type="button" onclick="showBridgeModal()" title="Conectar Roblox Studio MCP">
+        <i class="fa-solid fa-link" id="bridge-status-dot"></i>
+        <span id="bridge-status-text">Studio MCP</span>
+      </button>
       <button class="pill" id="user-info" type="button" onclick="showLoginModal()">
         <i class="fa-solid fa-user" style="color:#60a5fa"></i>
         <span id="user-name">Iniciar sesión</span>
@@ -609,6 +627,28 @@ body:before{opacity:.08;background-size:56px 56px}
   </footer>
 </main>
 
+<div id="bridge-modal" role="dialog" aria-modal="true" aria-labelledby="bridge-modal-title">
+  <div class="bridge-modal-card">
+    <h3 class="font" id="bridge-modal-title">Conectar Roblox Studio a MEGA</h3>
+    <p>Este puente permite que MEGA consulte tu proyecto mediante el MCP oficial de Studio. Se conecta desde tu PC hacia MEGA por HTTPS y no abre puertos entrantes.</p>
+    <div class="bridge-status-line"><span id="bridge-status-dot-modal" style="width:9px;height:9px;border-radius:50%;background:#f87171;flex-shrink:0"></span><span id="bridge-status-detail">Puente local desconectado.</span></div>
+    <div id="bridge-command-wrap">
+      <p><strong>1.</strong> Descarga y extrae el paquete del puente.</p>
+      <p><strong>2.</strong> Abre una terminal dentro de la carpeta extraída y ejecuta este comando:</p>
+      <code id="bridge-command"></code>
+      <div class="bridge-actions">
+        <button class="btn btn-primary" type="button" onclick="copyBridgeCommand()"><i class="fa-solid fa-copy"></i> Copiar comando</button>
+        <a class="btn btn-ghost" href="https://github.com/angiprograma10/abx-build-backend/archive/refs/heads/mega-local-studio-bridge.zip" target="_blank" rel="noopener">Descargar puente</a>
+      </div>
+      <p class="bridge-warning">Necesitas Node.js 18 o posterior. Esta versión solo permite lectura: todavía no modifica scripts ni ejecuta código.</p>
+    </div>
+    <div class="bridge-actions">
+      <button class="btn btn-primary" id="bridge-pair-btn" type="button" onclick="startBridgePairing()">Generar código de conexión</button>
+      <button class="btn btn-ghost" type="button" onclick="hideBridgeModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div id="connect-modal">
   <div class="modal">
     <h3 class="font">Conectar plugin</h3>
@@ -642,6 +682,8 @@ let chatHistory = [];
 let currentUser = null;
 let dailyUsage = { dailyLimit: 10, used: 0, remaining: 10 };
 let clientId = "";
+let bridgeStatusTimer = null;
+let bridgePairCommand = "";
 let configuredProviders = null;
 let textInferenceStatus = null;
 let pluginFeatures = [];
@@ -722,6 +764,70 @@ function setLogos() {
     const el = document.getElementById(id);
     if (el) el.src = LOGO;
   });
+}
+
+async function refreshStudioBridgeStatus() {
+  if (!clientId) return;
+  try {
+    const response = await fetch(BACKEND_URL + "/bridge/status?clientId=" + encodeURIComponent(clientId));
+    const data = await response.json();
+    const connected = response.ok && data.ok && data.connected === true;
+    const label = document.getElementById("bridge-status-text");
+    const detail = document.getElementById("bridge-status-detail");
+    const dot = document.getElementById("bridge-status-dot");
+    const modalDot = document.getElementById("bridge-status-dot-modal");
+    if (label) label.textContent = connected ? "Studio MCP en línea" : "Studio MCP";
+    if (dot) dot.style.background = connected ? "#4ade80" : "#f87171";
+    if (modalDot) modalDot.style.background = connected ? "#4ade80" : "#f87171";
+    if (detail) detail.textContent = connected
+      ? "Puente conectado. Herramientas de lectura disponibles: " + (Array.isArray(data.tools) ? data.tools.length : 0) + "."
+      : "Puente local desconectado.";
+  } catch (error) {
+    const detail = document.getElementById("bridge-status-detail");
+    if (detail) detail.textContent = "No se pudo consultar el estado del puente.";
+  }
+}
+function showBridgeModal() {
+  document.getElementById("bridge-modal").classList.add("show");
+  refreshStudioBridgeStatus();
+}
+function hideBridgeModal() {
+  document.getElementById("bridge-modal").classList.remove("show");
+}
+async function startBridgePairing() {
+  const button = document.getElementById("bridge-pair-btn");
+  if (button) { button.disabled = true; button.textContent = "Generando código…"; }
+  try {
+    const response = await fetch(BACKEND_URL + "/bridge/pair/start", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ clientId })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok || !data.pairingCode) {
+      throw new Error(data.error || "No se pudo generar el código.");
+    }
+    bridgePairCommand = "node bridge/mega-bridge.js --pair " + data.pairingCode;
+    const command = document.getElementById("bridge-command");
+    const wrap = document.getElementById("bridge-command-wrap");
+    if (command) command.textContent = bridgePairCommand;
+    if (wrap) wrap.style.display = "block";
+    if (button) button.textContent = "Generar otro código";
+  } catch (error) {
+    alert("No se pudo iniciar la vinculación. Comprueba que el backend de MEGA tenga el puente actualizado. " + error.message);
+    if (button) button.textContent = "Generar código de conexión";
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+async function copyBridgeCommand() {
+  if (!bridgePairCommand) return;
+  try {
+    await navigator.clipboard.writeText(bridgePairCommand);
+    alert("Comando copiado.");
+  } catch (error) {
+    prompt("Copia este comando:", bridgePairCommand);
+  }
 }
 
 function showConnectModal() {
@@ -1689,6 +1795,8 @@ async function deleteCurrentConversation() {
 async function initialize() {
   setLogos();
   clientId = getOrCreateClientId();
+  refreshStudioBridgeStatus();
+  if (!bridgeStatusTimer) bridgeStatusTimer = setInterval(refreshStudioBridgeStatus, 8000);
   document.getElementById("new-chat-btn")?.addEventListener("click", startNewConversation);
   document.getElementById("delete-work-btn")?.addEventListener("click", deleteCurrentConversation);
   document.getElementById("history-search")?.addEventListener("input", () => renderHistory());
@@ -1760,6 +1868,9 @@ document.getElementById("connection-code").addEventListener("keydown", e => {
 document.addEventListener("click", e => {
   const pop = document.getElementById("model-popover");
   if (pop && !e.target.closest(".model-wrap")) pop.classList.remove("open");
+});
+document.getElementById("bridge-modal").addEventListener("click", e => {
+  if (e.target.id === "bridge-modal") hideBridgeModal();
 });
 document.getElementById("connect-modal").addEventListener("click", e => {
   if (e.target.id === "connect-modal") hideConnectModal();
