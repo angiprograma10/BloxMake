@@ -629,14 +629,15 @@ body:before{opacity:.08;background-size:56px 56px}
 
 <div id="bridge-modal" role="dialog" aria-modal="true" aria-labelledby="bridge-modal-title">
   <div class="bridge-modal-card">
-    <h3 class="font" id="bridge-modal-title">Conectar Roblox Studio a MEGA</h3>
-    <p>Este puente permite que MEGA consulte tu proyecto mediante el MCP oficial de Studio. Se conecta desde tu PC hacia MEGA por HTTPS y no abre puertos entrantes.</p>
+    <h3 class="font" id="bridge-modal-title">Conexión MCP avanzada (opcional)</h3>
+    <p>El flujo principal de MEGA ya se comunica con Render mediante HttpService desde el plugin. No necesitas Node.js ni este puente para usar MEGA. Este complemento local solo añade consultas MCP de lectura sobre Roblox Studio.</p>
     <div class="bridge-status-line"><span id="bridge-status-dot-modal" style="width:9px;height:9px;border-radius:50%;background:#f87171;flex-shrink:0"></span><span id="bridge-status-detail">Puente local desconectado.</span></div>
     <div id="bridge-test-wrap" style="display:none;margin-top:12px">
       <button class="btn btn-ghost" id="bridge-test-btn" type="button" onclick="testBridgeConnection()">Probar conexión con Studio</button>
       <pre id="bridge-test-result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:#b9d7ff;font-size:11px"></pre>
     </div>
     <div id="bridge-command-wrap">
+      <p><strong>Opcional.</strong> Solo continúa si necesitas las consultas MCP adicionales de lectura; el plugin normal de MEGA no depende de este puente.</p>
       <p><strong>1.</strong> Descarga y extrae el paquete del puente.</p>
       <p><strong>2.</strong> Abre una terminal dentro de la carpeta extraída y ejecuta este comando:</p>
       <code id="bridge-command"></code>
